@@ -1,4 +1,6 @@
-# Card Shop Ledger
+# TCG Stats
+
+**Live site: https://topdecktom.github.io/tcgstats/**
 
 A free stats viewer for **TCG Card Shop Simulator** (game version 1.0) saves. Drop in your save file to see:
 
