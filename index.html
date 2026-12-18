@@ -54,6 +54,18 @@ img{display:block}
 /* ---------- top bar & hero ---------- */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar .logo{height:42px;width:auto}
+/* logo "home" button */
+.home{background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:8px;line-height:0}
+.home:hover .logo{filter:brightness(1.12)}
+/* game links row above the footer */
+.links{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 56px;padding:6px 0 2px}
+.links a{display:grid;justify-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.links .ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);border:1px solid var(--border);color:var(--accent-ink);transition:transform .15s}
+.links .ic svg{width:30px;height:30px}
+.links .lb{font-weight:700;font-size:.92rem;border-bottom:1px dotted var(--muted);padding-bottom:2px}
+.links a:hover .ic{transform:translateY(-2px);border-color:var(--accent)}
+.links a:hover .lb{border-bottom-style:solid;border-color:var(--ink)}
+
 .topbar .actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{font:700 .84rem var(--sans);border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink);white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
 .btn:hover{border-color:var(--ink-2)}
@@ -264,15 +276,58 @@ footer{color:var(--muted);font-size:.9rem;line-height:1.2;display:grid;gap:2px;t
 footer a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 footer a:hover{color:var(--ink)}
 @media (max-width:560px){.row{grid-template-columns:1fr auto}.row .bar{grid-column:1/-1;grid-row:2}.binder{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+
+/* ===== printable report (report.js) =====
+   #report is never shown on screen. While printing with a save open (html.has-report),
+   everything else is hidden and only the report prints, always in black on white
+   whatever theme is on, so it reads well on paper and saves to a clean PDF. */
+#report{display:none}
+@media print{
+  @page{margin:14mm 12mm}
+  html.has-report,html.has-report body{background:#fff !important;color:#111 !important;color-scheme:light}
+  html.has-report body{padding:0}
+  html.has-report .wrap{display:block;max-width:none;padding:0}
+  html.has-report .wrap>:not(#report){display:none !important}
+  html.has-report #report{display:block !important}
+}
+.rpt{font:10pt/1.35 var(--sans);color:#111}
+.rpt header{border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px}
+.rpt-brand{font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#555}
+.rpt h1{font-size:18pt;margin:2px 0}
+.rpt header p{margin:0;color:#444;font-size:8.5pt}
+.rpt section{margin-top:14px}
+.rpt h2{font-size:12pt;margin:0 0 4px;break-after:avoid;page-break-after:avoid}
+.rpt-note,.rpt-none{margin:0 0 5px;color:#555;font-size:8.5pt}
+.rpt table{width:100%;border-collapse:collapse;font-size:8.5pt}
+.rpt thead{display:table-header-group}  /* repeat column headings on every printed page */
+.rpt tr{break-inside:avoid;page-break-inside:avoid}
+/* reset the page's own table look (uppercase, theme colours) so the report stays plain black on white */
+.rpt th{font:700 8.5pt var(--sans);letter-spacing:0;text-transform:none;color:#111;background:none;text-align:left;border-bottom:1px solid #111;padding:3px 6px 3px 0}
+.rpt td{color:#111;border-bottom:1px solid #ddd;padding:2px 6px 2px 0;vertical-align:top;white-space:normal}
+.rpt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rpt th.n+th:not(.n),.rpt td.n+td:not(.n){padding-left:14px}  /* gap between a number and the text after it */
+.rpt-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 14px;margin:0 0 8px}
+.rpt-facts div{border-left:2px solid #bbb;padding-left:6px}
+.rpt-facts dt{font-size:7.5pt;text-transform:uppercase;letter-spacing:.06em;color:#555}
+.rpt-facts dd{margin:0;font-weight:700;font-size:10.5pt}
+.rpt-facts small{font-weight:500;color:#555;font-size:7.5pt}
+.rpt footer{display:block;max-width:none;text-align:left;margin-top:16px;border-top:1px solid #bbb;padding-top:5px;color:#555;font-size:7.5pt}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
-    <img class="logo" data-asset="u/logo" alt="TCG Card Shop Simulator">
+    <!-- Logo doubles as a "home" button: takes you back to the start page (wired in import.js).
+         With a save open, the start page shows "Back to current stats" so nothing is lost. -->
+    <button class="home" id="btn-home" type="button" title="Back to the start page" aria-label="TCG Stats - back to the start page">
+      <img class="logo" data-asset="u/logo" alt="">
+    </button>
     <div class="actions">
       <button class="btn" id="btn-load" hidden>Open another save</button>
-      <button class="btn" id="btn-theme" title="Switch light / dark">Theme</button>
+      <!-- Print / Save PDF: builds a printable summary of the open save (see report.js) -->
+      <button class="btn" id="btn-report" hidden title="Print this save's report, or choose Save as PDF in the print window">Print / Save PDF</button>
+      <!-- Label is set by setTheme() in render.js: it names the mode the button switches to -->
+      <button class="btn" id="btn-theme" title="Switch to light mode">Light Mode</button>
     </div>
   </div>
 
@@ -285,8 +340,9 @@ footer a:hover{color:var(--ink)}
     </div>
     <p class="privacy"><span><b>Your information stays only on your computer.</b> The save is read by your browser and never transmitted anywhere.</span></p>
     <div class="where">
+    <!-- Caption sits above the path box and ends in a colon so it introduces the path -->
+    <p class="sub">Where your saves are on Windows. Paste this into the file window's address bar:</p>
     <div class="path"><code id="path-win">%USERPROFILE%\AppData\LocalLow\OPNeonGames\Card Shop Simulator</code><button class="btn small" data-copy="path-win">Copy</button></div>
-    <p class="sub">Where your saves are on Windows. Paste this into the file window's address bar.</p>
     <details class="sub"><summary style="cursor:pointer;color:var(--accent-ink)">Playing on Steam Deck or Linux?</summary>
       <div class="path" style="margin-top:6px"><code id="path-linux">~/.steam/steam/steamapps/compatdata/3070070/pfx/drive_c/users/steamuser/AppData/LocalLow/OPNeonGames/Card Shop Simulator</code><button class="btn small" data-copy="path-linux">Copy</button></div></details>
     </div>
@@ -312,7 +368,7 @@ footer a:hover{color:var(--ink)}
     </section>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button role="tab" data-tab="home"><img class="ico" data-asset="u/shop" alt="">Home</button>
-      <button role="tab" data-tab="cards"><img class="ico" data-asset="u/cards" alt="">Cards</button>
+      <button role="tab" data-tab="cards"><img class="ico" data-asset="u/cards" alt="">Collection</button>
       <button role="tab" data-tab="shop"><img class="ico" data-asset="u/checkout" alt="">Pricing</button>
       <button role="tab" data-tab="stock"><img class="ico" data-asset="u/booster" alt="">Openers &amp; stock</button>
       <button role="tab" data-tab="graded"><img class="ico" data-asset="u/trophy" alt="">Graded</button>
@@ -408,12 +464,12 @@ footer a:hover{color:var(--ink)}
       <section class="kpis" id="shop-kpis"></section>
       <section class="panel">
         <div class="panel-head">
-          <div><h2>Product pricing <span class="info" tabindex="0" data-tip="Stock = units on shelves plus units in warehouse boxes. Market rounded down = market price with the cents dropped. Margin uses your average paid price, or today's restock cost if you never paid (bulk boxes are built from your own cards, so they show $0 paid).">i</span></h2><p class="sub" id="prod-sub"></p></div>
+          <div><h2>Product pricing <span class="info" tabindex="0" data-tip="Stock = units on shelves plus units in warehouse boxes. Margin uses your average paid price, or today's restock cost if you never paid (bulk boxes are built from your own cards, so they show $0 paid).">i</span></h2><p class="sub" id="prod-sub"></p></div>
           <button class="btn small" id="prod-csv">Export CSV</button>
         </div>
         <div class="filters">
           <div class="seg" id="prod-scope">
-            <button data-v="look">Needs a look</button><button data-v="stock">In stock</button><button data-v="above">Above market</button><button data-v="below">Below market</button><button data-v="loss">Below cost</button><button data-v="licensed">All licensed</button>
+            <button data-v="stock">In stock</button><button data-v="above">Above market</button><button data-v="below">Below market</button><button data-v="loss">Below cost</button><button data-v="licensed">All licensed</button>
           </div>
           <input type="search" id="prod-q" placeholder="Product…" aria-label="Search products">
         </div>
@@ -527,7 +583,18 @@ footer a:hover{color:var(--ink)}
     </div>
   </div>
 
+  <!-- Printable report: filled by report.js, never shown on screen, the only thing printed once a save is open -->
+  <section id="report" aria-hidden="true"></section>
+
   <dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
+
+  <!-- Game links: Steam store page, the game's Discord and the wiki. Simple generic icons
+       (not the companies' logos); each opens in a new tab so the stats page stays open. -->
+  <nav class="links" aria-label="TCG Card Shop Simulator links">
+    <a href="https://store.steampowered.com/app/3070070/TCG_Card_Shop_Simulator/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11A4.5 4.5 0 0 1 22 12.5v3a2.5 2.5 0 0 1-4.6 1.4L15.9 15H8.1l-1.5 1.9A2.5 2.5 0 0 1 2 15.5v-3A4.5 4.5 0 0 1 6.5 8z"/><path d="M7.5 10.5v3.5M5.75 12.25h3.5"/><circle cx="16" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="18.2" cy="13.6" r="1" fill="currentColor" stroke="none"/></svg></span><span class="lb">Steam Page</span></a>
+    <a href="https://discord.com/invite/2YaaUZzrRY" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h11a2 2 0 0 1 2 2V12a2 2 0 0 1-2 2H9.5L5.5 17v-3H4a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M17 8.5h3a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2h-1.5v3l-4-3H12a2 2 0 0 1-2-2v-.5"/></svg></span><span class="lb">Community Discord</span></a>
+    <a href="https://tcgcardshopsimulator.wiki.gg/wiki/TCG_Card_Shop_Simulator_Wiki" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5C5 4.3 8.3 4.4 12 6.6c3.7-2.2 7-2.3 9.5-1.1v13.4c-2.5-1.2-5.8-1.1-9.5 1.1-3.7-2.2-7-2.3-9.5-1.1z"/><path d="M12 6.6v13.4"/></svg></span><span class="lb">Wiki</span></a>
+  </nav>
 
   <footer>
     <span>Unofficial fan tool for TCG Card Shop Simulator, inspired by <a href="https://tcgcardshopsim.pythonanywhere.com/" target="_blank" rel="noopener">Koala</a> and <a href="https://tcgsavereader.pythonanywhere.com/" target="_blank" rel="noopener">Magrave</a>'s work.</span>
@@ -565,8 +632,8 @@ const ELEMENT = ['Fire', 'Earth', 'Water', 'Wind'];
 const SETS = [
   {id: 'tetramon', key: '', name: 'Tetramon', kind: 'monster', type: 0, icon: 'p/6'},
   {id: 'destiny', key: 'Destiny', name: 'Destiny', kind: 'monster', type: 1, icon: 'p/14'},
-  {id: 'ghost', key: 'Ghost', name: 'Ghost White', kind: 'ghost', type: 2, icon: 'p/16'},
-  {id: 'ghostblack', key: 'GhostBlack', name: 'Ghost Black', kind: 'ghost', type: 2, icon: 'p/16'},
+  {id: 'ghost', key: 'Ghost', name: 'Ghost - White', kind: 'ghost', type: 2, icon: 'p/16'},
+  {id: 'ghostblack', key: 'GhostBlack', name: 'Ghost - Black', kind: 'ghost', type: 2, icon: 'p/16'},
   {id: 'ascension', key: 'Ascension', name: 'Ascension', kind: 'monster', type: 7, icon: 'p/129'},
   {id: 'megabot', key: 'Megabot', name: 'Megabot', kind: 'other', type: 3, other: 'Megabot', icon: 'p/17'},
   {id: 'fantasyrpg', key: 'FantasyRPG', name: 'Fantasy RPG', kind: 'other', type: 4, other: 'FantasyRPG', icon: 'p/18'},
@@ -782,6 +849,8 @@ async function openSave(file){
 }
 function showImport(){
   $('import').hidden = false; $('dash').hidden = true; $('btn-load').hidden = true; $('btn-back').hidden = !CUR;
+  $('btn-report').hidden = true;                           // no report on the start screen
+  document.documentElement.classList.remove('has-report'); // so printing here prints the page as-is
   if (!$('drop-cards').innerHTML) $('drop-cards').innerHTML = [['tetramon', 4 * 12 + 11], ['destiny', 32 * 12 + 5], ['ascension', 20 * 12 + 11]].map(([s, i]) => cardHTML(s, i, {w: 74})).join('');
   scrollTo(0, 0);
 }
@@ -804,6 +873,9 @@ function wireImport(){
   });
   $('btn-back').onclick = () => CUR && showDashboard(CUR);
   $('btn-load').onclick = () => { setStatus('st-go', ''); showImport(); };
+  // Clicking the logo goes back to the start page (same as "Open another save");
+  // if a save is open, the start page offers "Back to current stats".
+  $('btn-home').onclick = () => { setStatus('st-go', ''); showImport(); };
   document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     const code = $(b.dataset.copy);
     try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }
@@ -904,6 +976,128 @@ function sortable(theadEl, state, numericKeys, onChange){
 }
 const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
+// ================= printable report ("Print / Save PDF" button) =================
+//
+// What it does
+//   Builds a plain, printer-friendly summary of the open save into the hidden #report
+//   section, then opens the browser's own print window. From there people can print on
+//   paper or pick "Save as PDF" / "Microsoft Print to PDF" to download the report.
+//
+// Why the browser's print window instead of generating a PDF file ourselves
+//   - It works the same in every current browser (Chrome, Edge, Firefox, Safari, Brave,
+//     Opera, and the mobile versions), with no extra library to download.
+//   - The save still never leaves the computer: the report is built in the page.
+//   - Every browser's print window already has a "Save as PDF" choice.
+//
+// How it fits together
+//   - render.js sets REPORT to a function that calls buildReport() with the same derived
+//     numbers the tabs use, so the printout always matches what's on screen.
+//   - The print styles in page.html (@media print) hide everything on the page except
+//     #report while printing, but only once a save is open (html.has-report).
+//   - "beforeprint" rebuilds the report too, so Ctrl+P / the browser's menu print the
+//     same report as the button does.
+
+let REPORT = null;   // set by render() once a save is open
+
+function buildReport(X){
+  const {S, SETS_IN, CARDS, P, priceOf, opCards, valOf, unitsOf, collValue, collCopies, avg, avgRev, lifeNet, rev, cost, net} = X;
+  const L = S.lifetime;
+
+  // small helpers for building tables
+  const td = (v, num) => `<td${num ? ' class="n"' : ''}>${v}</td>`;
+  const table = (head, rows, numCols = []) => rows.length
+    ? `<table><thead><tr>${head.map((h, k) => `<th${numCols.includes(k) ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, k) => td(v, numCols.includes(k))).join('')}</tr>`).join('')}</tbody></table>`
+    : '<p class="rpt-none">Nothing to list.</p>';
+  const facts = pairs => `<dl class="rpt-facts">${pairs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  const section = (title, body, note) => `<section><h2>${title}</h2>${note ? `<p class="rpt-note">${note}</p>` : ''}${body}</section>`;
+
+  // ---- header ----
+  const saved = new Date(S.fileDate).toLocaleString('en-US', {dateStyle: 'medium', timeStyle: 'short'});
+  const made = new Date().toLocaleString('en-US', {dateStyle: 'medium', timeStyle: 'short'});
+  let h = `<header><div class="rpt-brand">TCG Stats report</div><h1>${esc(S.player)}</h1>
+    <p>Day ${n0(S.day)} · Level ${n0(S.level)} · Rating ${(S.rating || 0).toFixed(2)} · ${esc(S.file)} saved ${saved} · report made ${made}</p></header>`;
+
+  // ---- shop summary (same numbers as the Home tab) ----
+  h += section('Shop summary', facts([
+    ['Cash', money(S.coins)], ['Collection value', money(collValue)], ['Cards in binder', n0(collCopies)],
+    ['Avg. profit / day', `${money(avg)} <small>last ${S.history.length} days</small>`], ['Avg. revenue / day', money(avgRev)],
+    ['Lifetime net', money(lifeNet)], ['Lifetime revenue', money(rev(L))], ['Packs opened', n0(L.cardPackOpened)],
+    ['Shop Lot A', `${S.rooms} expansions`], ['Shop Lot B', S.lotB ? `${S.whRooms} expansions` : 'locked'], ['Workers', n0(S.workers)], ['Customers served', n0(L.customerVisited)], ['Reviews', n0(S.reviewCount)]]));
+
+  // ---- collection by set (same counts as the Collection tab set tiles) ----
+  h += section('Collection by set', table(['Set', 'Owned', 'Missing', 'Copies', 'Value'],
+    SETS_IN.map(s => { const cs = CARDS.filter(c => c.set === s.id), own = cs.filter(c => c.n).length;
+      return [esc(setName(s.id)), `${n0(own)} / ${n0(cs.length)}`, n0(cs.length - own), n0(sum(cs, c => c.n)), money(sum(cs, c => c.total))]; }), [1, 2, 3, 4]));
+
+  // ---- most valuable stacks you own ----
+  const top = CARDS.filter(c => c.n).sort((a, b) => b.total - a.total).slice(0, 15);
+  h += section('Most valuable cards you own', table(['Card', 'Set', 'Version', 'Copies', 'Market each', 'Stack value'],
+    top.map(c => [esc(c.name), esc(setName(c.set)), esc(variant(c)), n0(c.n), unit(c.price), money(c.total)]), [3, 4, 5]), 'Top 15 by total value (copies × market price).');
+
+  // ---- product pricing: facts only (no suggested prices - people price their own way) ----
+  const inStock = P.filter(p => p.stock > 0), priced = inStock.filter(p => p.price);
+  const above = priced.filter(p => p.vsMarket > 0.05).length, below = priced.filter(p => p.vsMarket < -0.05).length;
+  h += section('Product pricing', facts([['Products in stock', n0(inStock.length)], ['Priced above market', n0(above)],
+      ['Priced below market', n0(below)], ['No price set', n0(inStock.length - priced.length)]]));
+
+  // ---- missing cards (all sets, same list as Collection → Missing with "all sets" ticked) ----
+  const setOrder = id => SETS.findIndex(s => s.id === id);   // same order as the set tiles
+  const miss = CARDS.filter(c => !c.n && SET_DEF[c.set].kind !== 'other').sort((a, b) => setOrder(a.set) - setOrder(b.set) || a.i - b.i);
+  h += section(`Missing cards (${n0(miss.length)})`, table(['Set', 'Card', 'Version', 'Market', 'Status'],
+    miss.map(c => [esc(setName(c.set)), esc(c.name), esc(variant(c)), unit(c.price), c.ever ? 'Owned before' : 'Never pulled']), [3]),
+    miss.length ? `About ${money(sum(miss, c => c.price))} to buy them all at market value.` : '');
+
+  // ---- openers & where your cards are (same as the Openers & stock tab) ----
+  const op = S.openers, packs = sum(op, o => o.packs);
+  const locs = [{where: 'Auto pack openers', cards: opCards}, ...S.holders.map(x => ({where: x.where, cards: x.cards})), {where: 'Card display shelves', cards: S.shelfCards.filter(c => !c.grade)}].filter(r => r.cards.length);
+  h += section('Pack openers & card storage', facts([
+      ['Auto pack openers', `${n0(op.length)} <small>${n0(op.filter(o => o.busy).length)} running</small>`], ['Packs this batch', n0(packs)],
+      ['Cards waiting', n0(unitsOf(opCards))], ['Their value', money(valOf(opCards))]])
+    + table(['Where', 'Cards', 'Value'], [...locs.map(r => [esc(r.where), n0(unitsOf(r.cards)), money(valOf(r.cards))]),
+      ['<b>Total</b>', `<b>${n0(sum(locs, r => unitsOf(r.cards)))}</b>`, `<b>${money(sum(locs, r => valOf(r.cards)))}</b>`]], [1, 2]));
+
+  // ---- graded cards & tournament ----
+  const G = S.graded, dist = Array.from({length: 10}, (_, k) => G.filter(g => g.grade === k + 1).length);
+  const T = S.tournament;
+  h += section('Graded cards', facts([['Graded cards', n0(G.length)], ['Gem Mint 10s', n0(dist[9])], ['Gem Mint pulled lifetime', n0(L.gemMintCardObtained)],
+      ['Graded at market', `${money(sum(G, g => priceOf(g.set, g.i)))} <small>raw card price</small>`]])
+    + table(['Grade', ...[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(String)], [['Cards', ...[9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(k => n0(dist[k]))]], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+  if (T.hosting) h += section('Tournament', facts([['Status', T.isDay ? 'Running today' : 'Scheduled'], ['Entry fee', money(T.fee)], ['Signed up', `${n0(T.signed)} / ${n0(T.maxPlayers)}`],
+    ['Fees so far', money(T.fee * T.signed)], ['Prize pool', money(T.value)], ['Fees if full', money(T.fee * T.maxPlayers)]]));
+
+  // ---- lifetime profit & loss (same as Records) ----
+  h += section('Lifetime profit & loss', table(['', 'Amount'], [
+    ...[['Product sales', L.totalItemEarning], ['Card sales', L.totalCardEarning], ['Play tables', L.totalPlayTableEarning],
+      ['Supplies', L.supplyCost], ['Upgrades', L.upgradeCost], ['Rent', L.rentCost], ['Bills', L.billCost], ['Wages', L.employeeCost]].map(([k, v]) => [k, money(v || 0)]),
+    ['<b>Net result</b>', `<b>${money(lifeNet)}</b>`]], [1]));
+
+  // ---- daily reports (the 30 finished days the game keeps, plus today) ----
+  const days = [...S.history, {...S.today, day: S.day, live: true}].reverse();
+  h += section('Daily reports', table(['Day', 'Customers', 'Products sold', 'Cards sold', 'Revenue', 'Costs', 'Net profit'],
+    days.map(r => [r.live ? `${r.day} (today)` : r.day, n0(r.customerVisited), n0(r.itemAmountSold), n0(r.cardAmountSold), money(rev(r)), money(cost(r)), money(net(r))]), [1, 2, 3, 4, 5, 6]),
+    'Today is still running, so its numbers are partial.');
+
+  // ---- achievements still locked ----
+  const got = sum(S.ach.slice(0, GAME.ach.length)), locked = GAME.ach.filter((_, k) => !S.ach[k]);
+  h += section(`Achievements (${got} / ${GAME.ach.length})`, locked.length ? table(['Still locked', 'How to unlock'], locked.map(([n, d]) => [esc(n), esc(d)])) : '<p class="rpt-none">Every achievement unlocked.</p>');
+
+  h += `<footer>Made with TCG Stats - topdecktom.github.io/tcgstats. Unofficial fan tool; game art and data © OPNeon Games.</footer>`;
+  return `<article class="rpt">${h}</article>`;
+}
+
+// Fill #report from the open save. Returns false when no save is open.
+function fillReport(){
+  if (!REPORT) return false;
+  $('report').innerHTML = REPORT();
+  return true;
+}
+
+// The button: build the report, then open the browser's print window.
+$('btn-report').onclick = () => { if (fillReport()) window.print(); };
+
+// Ctrl+P or the browser menu: build the report first so it matches the open save.
+addEventListener('beforeprint', fillReport);
+
 // ================= dashboard =================
 let CUR = null;
 const EXPANDED = new Set();
@@ -925,6 +1119,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-more
 function showDashboard(M, tab){
   CUR = M;
   $('import').hidden = true; $('dash').hidden = false; $('btn-load').hidden = false;
+  $('btn-report').hidden = false;                      // Print / Save PDF (report.js)
+  document.documentElement.classList.add('has-report'); // print styles only take over once a save is open
   render(M);
   showTab(tab || store.get('csl-tab2') || 'home');
 }
@@ -956,9 +1152,8 @@ function render(S){
   const P = S.products.map(p => {
     const stock = p.shelf + p.wh, basis = p.avg || p.wholesale;
     return {...p, name: itemName(p.i), stock, basis, vsMarket: p.market && p.price ? (p.price / p.market - 1) * 100 : 0,
-      margin: p.price ? p.price - basis : 0, marginPct: p.price && basis ? (p.price - basis) / basis * 100 : 0, offFloor: !!p.price && p.price !== Math.floor(p.market)};
+      margin: p.price ? p.price - basis : 0, marginPct: p.price && basis ? (p.price - basis) / basis * 100 : 0};
   });
-  const needsLook = p => p.stock > 0 && (p.offFloor || !p.price || p.margin < 0);
   const opCards = S.openers.flatMap(o => o.cards);
   const valOf = cards => sum(cards, c => c.n * priceOf(c.set, c.i));
   const unitsOf = cards => sum(cards, c => c.n);
@@ -967,7 +1162,8 @@ function render(S){
   $('shop').textContent = S.player;
   $('savefile').textContent = `${S.file} · saved ${new Date(S.fileDate).toLocaleString('en-US', {dateStyle: 'medium', timeStyle: 'short'})}`;
   $('chips').innerHTML = [['u/level', 'Level', n0(S.level)], [null, 'Day', n0(S.day)], ['u/star', 'Rating', (S.rating || 0).toFixed(2)],
-    ['u/booster', 'Packs opened', short(L.cardPackOpened || 0)], ['u/shop', 'Rooms', `${S.rooms} + ${S.whRooms}`], ['u/worker', 'Workers', S.workers]]
+    ['u/booster', 'Packs opened', short(L.cardPackOpened || 0)], // Game wording: Shop Lot A and Shop Lot B, each with its own expansions (the save calls Lot B the "warehouse room").
+    ['u/shop', 'Shop Lot A', `${S.rooms} expansions`], ['u/shop', 'Shop Lot B', S.lotB ? `${S.whRooms} expansions` : 'locked'], ['u/worker', 'Workers', S.workers]]
     .map(([ic, k, v]) => `<span class="chip">${ic ? img(ic) : ''}${k} <b>${v}</b></span>`).join('');
 
   // ---------- home ----------
@@ -979,14 +1175,11 @@ function render(S){
     + kpiHTML('u/levelup', 'Avg. profit / day', money(avg), `on ${money(avgRev)} revenue · last ${S.history.length} days`)
     + kpiHTML('u/ranking', 'Lifetime net', money(lifeNet), `${money(rev(L))} revenue since opening`);
   {
-    const look = P.filter(needsLook), loss = P.filter(p => p.stock > 0 && p.price && p.margin < 0);
     const missing = CARDS.filter(c => !c.n && SET_DEF[c.set].kind !== 'other');
     const T = S.tournament, achLeft = GAME.ach.length - sum(S.ach.slice(0, GAME.ach.length));
     const items = [
-      {go: () => goTo('shop', {pscope: 'look'}), icon: 'u/checkout', ok: !look.length, t: look.length ? `${look.length} products to re-price` : 'Prices all set', s: look.length ? 'In stock and not at market rounded down' : 'Every in-stock product is at market rounded down'},
-      loss.length && {go: () => goTo('shop', {pscope: 'loss'}), icon: 'u/bill', t: `${loss.length} selling below cost`, s: 'Priced under what you paid'},
       opCards.length && {go: () => goTo('stock'), icon: 'u/booster', t: `${money(valOf(opCards))} in the openers`, s: `${n0(unitsOf(opCards))} cards waiting in ${S.openers.length} openers`},
-      {go: () => goTo('cards', {cview: 'missing'}), icon: 'u/cards', ok: !missing.length, t: missing.length ? `${missing.length} cards missing` : 'Every card collected', s: missing.length ? `${money(sum(missing, c => c.price))} to buy them all at market` : 'Across all opened sets'},
+      {go: () => goTo('cards', {cview: 'missing'}), icon: 'u/cards', ok: !missing.length, t: missing.length ? `${missing.length} cards missing` : 'Every card collected', s: missing.length ? `${money(sum(missing, c => c.price))} to buy them all at market value` : 'Across all opened sets'},
       T.hosting && {go: () => goTo('graded'), icon: 'u/trophy', t: `Tournament: ${T.signed} / ${T.maxPlayers} signed up`, s: `${money(T.fee)} entry · ${money(T.value)} prize pool`},
       {go: () => goTo('records'), icon: 'u/ranking', ok: !achLeft, t: achLeft ? `${achLeft} achievement${achLeft > 1 ? 's' : ''} left` : 'All achievements done', s: `${GAME.ach.length - achLeft} of ${GAME.ach.length} unlocked`},
     ].filter(Boolean);
@@ -1101,7 +1294,7 @@ function render(S){
   const missingList = () => CARDS.filter(c => !c.n && SET_DEF[c.set].kind !== 'other' && ($('miss-all').checked || c.set === curSet));
   function drawMissing(){
     const list = missingList(), sold = list.filter(c => c.ever).length;
-    $('miss-sub').textContent = list.length ? `${n0(list.length)} missing · ${n0(sold)} you owned before · ${n0(list.length - sold)} never pulled · about ${money(sum(list, c => c.price))} to buy at market` : 'Nothing missing - every version collected.';
+    $('miss-sub').textContent = list.length ? `${n0(list.length)} missing · ${n0(sold)} you owned before · ${n0(list.length - sold)} never pulled · about ${money(sum(list, c => c.price))} to buy at market value` : 'Nothing missing - every version collected.';
     REDRAW.missing = drawMissing;
     showCells('missing', list.map(c => `<div class="cell">${cardHTML(c.set, c.i, {w: 100, missing: true})}<b>${esc(c.name)}</b><span class="dim">${esc(variant(c))}<br>${esc(setName(c.set))} · ${unit(c.price)}</span><span class="${c.ever ? '' : 'neg'}">${c.ever ? 'Owned before' : 'Never pulled'}</span></div>`), 30, 'Nothing missing here.');
   }
@@ -1159,37 +1352,40 @@ function render(S){
     const stockCost = sum(inStock, p => p.stock * p.basis), stockRetail = sum(inStock, p => p.stock * (p.price || p.market));
     $('shop-kpis').innerHTML = kpiHTML('u/restock', 'Stock at cost', money(stockCost), `${n0(sum(inStock, p => p.stock))} units of ${inStock.length} products`)
       + kpiHTML('u/cash', 'Stock at your prices', money(stockRetail), `${money(stockRetail - stockCost)} margin if it all sells`)
-      + kpiHTML('u/checkout', 'To re-price', n0(P.filter(needsLook).length), 'in stock and not at market rounded down')
+      // Facts only: how your prices compare with market, with no suggested price.
+      + (() => { const pr = inStock.filter(p => p.price), ab = pr.filter(p => p.vsMarket > 0.05).length, be = pr.filter(p => p.vsMarket < -0.05).length;
+          const w = sum(pr, p => p.stock * p.market), avgVs = w ? (sum(pr, p => p.stock * p.price) / w - 1) * 100 : 0;
+          return kpiHTML('u/checkout', 'Your prices vs market', pct(avgVs), `${n0(ab)} priced above · ${n0(be)} below market`); })()
       + kpiHTML('u/bill', 'Bills due', money(sum(S.bills, b => b.due)), `${S.customersNow} customers in the shop`);
   }
   const pst = {key: 'stock', dir: -1};
   try { const x = JSON.parse(store.get('csl-psort2') || 'null'); if (x && x.key) Object.assign(pst, x); } catch (e) {}
-  let pscope = store.get('csl-pscope2') || 'look';
+  let pscope = store.get('csl-pscope2') || 'stock'; if (pscope === 'look') pscope = 'stock';  // 'Needs a look' filter was removed
   const prodFiltered = () => {
     const q = $('prod-q').value.trim().toLowerCase();
-    const f = {look: needsLook, stock: p => p.stock > 0, above: p => p.stock > 0 && p.price && p.vsMarket > 0.05, below: p => p.stock > 0 && p.price && p.vsMarket < -0.05, loss: p => p.price && p.margin < 0, licensed: p => p.lic}[pscope] || (() => true);
+    const f = {stock: p => p.stock > 0, above: p => p.stock > 0 && p.price && p.vsMarket > 0.05, below: p => p.stock > 0 && p.price && p.vsMarket < -0.05, loss: p => p.price && p.margin < 0, licensed: p => p.lic}[pscope] || (() => true);
     return P.filter(p => f(p) && (!q || p.name.toLowerCase().includes(q))).sort((a, b) => cmp(a[pst.key], b[pst.key]) * pst.dir || cmp(a.i, b.i));
   };
   function drawProducts(){
     const list = prodFiltered();
     document.querySelectorAll('#prod-scope button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pscope));
-    $('prod-sub').textContent = `${n0(list.length)} products${pscope === 'look' ? ' in stock that aren’t at market rounded down, have no price, or sell below cost' : ''}`;
+    $('prod-sub').textContent = `${n0(list.length)} products`;
     REDRAW.prod = drawProducts;
     showRows('prod', list.map(p => {
-      const target = Math.floor(p.market), fl = !p.price ? `<span class="flag">set ${unit(target)}</span>` : p.offFloor ? `<span class="flag ${p.price > target ? 'hi' : 'lo'}">${p.price > target ? 'lower' : 'raise'} to ${unit(target)}</span>` : '<span class="flag lo">✓ at market</span>';
+      // No pricing advice here: just your price, market, and the difference. People price their own way.
       return `<tr><td><div class="namecell">${prodImg(p.i)}<span>${esc(p.name)}${p.lic ? '' : ' <span class="flag">no license</span>'}<br><span class="dim" style="font-size:.74rem">Restock ${unit(p.wholesale)}${p.avg ? ' · paid ' + unit(p.avg) : ''}${p.xp ? ' · ' + p.xp + ' XP' : ''}</span></span></div></td>
         <td class="n" title="Shelves ${n0(p.shelf)} · warehouse ${n0(p.wh)}">${p.stock ? n0(p.stock) : '<span class="dim">0</span>'}</td>
         <td class="n">${p.price ? unit(p.price) : '<span class="dim">—</span>'}</td><td class="n">${unit(p.market)}</td>
-        <td class="n">${p.price ? `<span class="${pcls(-p.vsMarket)}">${pct(p.vsMarket)}</span>` : ''}${fl}</td>
+        <td class="n">${p.price ? `<span class="${pcls(-p.vsMarket)}">${pct(p.vsMarket)}</span>` : '<span class="dim">no price</span>'}</td>
         <td class="n ${p.price ? pcls(p.margin) : ''}">${p.price ? (p.margin < 0 ? '−' : '+') + unit(Math.abs(p.margin)) : ''}</td>
         <td class="n ${p.price ? pcls(p.marginPct) : ''}">${p.price && p.basis ? pct(p.marginPct, 0) : ''}</td>
-        <td>${spark(priceSeries(p.market, p.chg, p.hist))} <span class="dim" style="font-size:.74rem">${pct(p.chg, 0)} vs base</span></td></tr>`; }), 25, 8, pscope === 'look' ? 'Nothing to fix - every in-stock product is at market rounded down.' : 'No product matches.');
+        <td>${spark(priceSeries(p.market, p.chg, p.hist))} <span class="dim" style="font-size:.74rem">${pct(p.chg, 0)} vs base</span></td></tr>`; }), 25, 8, 'No product matches.');
   }
   sortable(document.querySelector('#prod-table thead'), pst, ['stock', 'price', 'market', 'vsMarket', 'margin', 'marginPct'], () => { store.set('csl-psort2', JSON.stringify(pst)); drawProducts(); });
   $('prod-scope').onclick = e => { const b = e.target.closest('button'); if (!b) return; pscope = b.dataset.v; store.set('csl-pscope2', pscope); EXPANDED.delete('prod'); drawProducts(); };
   $('prod-q').oninput = drawProducts;
-  $('prod-csv').onclick = () => downloadCsv(`products_${fileTag()}.csv`, [['Item #', 'Product', 'Licensed', 'Shelf units', 'Warehouse units', 'Stock', 'Your price', 'Market', 'Market rounded down', 'vs market %', 'Restock cost', 'Avg paid', 'Margin', 'Margin %', 'Market vs base %', 'XP per sale'],
-    ...prodFiltered().map(p => [p.i, p.name, p.lic ? 'Yes' : 'No', p.shelf, p.wh, p.stock, p.price, p.market, Math.floor(p.market), p.price ? r2(p.vsMarket) : '', p.wholesale, p.avg, p.price ? r2(p.margin) : '', p.price && p.basis ? r2(p.marginPct) : '', p.chg, p.xp || ''])]);
+  $('prod-csv').onclick = () => downloadCsv(`products_${fileTag()}.csv`, [['Item #', 'Product', 'Licensed', 'Shelf units', 'Warehouse units', 'Stock', 'Your price', 'Market', 'vs market %', 'Restock cost', 'Avg paid', 'Margin', 'Margin %', 'Market vs base %', 'XP per sale'],
+    ...prodFiltered().map(p => [p.i, p.name, p.lic ? 'Yes' : 'No', p.shelf, p.wh, p.stock, p.price, p.market, p.price ? r2(p.vsMarket) : '', p.wholesale, p.avg, p.price ? r2(p.margin) : '', p.price && p.basis ? r2(p.marginPct) : '', p.chg, p.xp || ''])]);
   VIEWSET.shop = v => { if (v.pscope) { pscope = v.pscope; EXPANDED.delete('prod'); } drawProducts(); };
   drawProducts();
   {
@@ -1322,6 +1518,10 @@ function render(S){
     showRows('hist', histRows, 8, cols.length);
     $('hist-csv').onclick = () => downloadCsv(`daily_${fileTag()}.csv`, [csvCols.map(c => c[0]), ...days.map(r => csvCols.map(c => c[1](r)))]);
   }
+
+  // ---------- printable report (report.js) ----------
+  // Same derived numbers as the tabs above, so the printout always matches the screen.
+  REPORT = () => buildReport({S, SETS_IN, CARDS, P, priceOf, opCards, valOf, unitsOf, collValue, collCopies, avg, avgRev, lifeNet, rev, cost, net});
 }
 
 // jump to a tab with an optional view state (used by the Home attention cards)
@@ -1337,7 +1537,12 @@ function showTab(tab){
   if (CUR) drawCharts(tab);
 }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); };
-function setTheme(t){ document.documentElement.dataset.theme = t; store.set('csl-theme', t); }
+function setTheme(t){
+  document.documentElement.dataset.theme = t; store.set('csl-theme', t);
+  // The button names the mode it switches to: "Light Mode" while dark, "Dark Mode" while light.
+  const b = $('btn-theme'), next = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+  b.textContent = next; b.title = 'Switch to ' + next.toLowerCase();
+}
 setTheme(store.get('csl-theme') || 'dark');
 $('btn-theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 paintStaticAssets();
