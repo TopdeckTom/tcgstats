@@ -251,6 +251,7 @@ dialog::backdrop{background:rgba(10,6,22,.7);backdrop-filter:blur(3px)}
 .import{display:grid;gap:18px;max-width:860px;justify-self:center;width:100%}
 .import .hero{min-height:220px}
 .privacy{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);color:var(--ink);border-radius:12px;padding:11px 13px;font-size:.86rem;margin:0}
+.where{display:grid;gap:6px;min-width:0}
 .path{display:flex;gap:8px;align-items:center;min-width:0}
 .path code{flex:1;min-width:0;overflow-wrap:anywhere;font:.8rem var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:9px;padding:8px 10px;user-select:all}
 .drop{display:grid;place-items:center;gap:8px;text-align:center;border:2px dashed var(--border);border-radius:16px;padding:34px 22px;background:var(--surface)}
@@ -280,11 +281,13 @@ footer{color:var(--muted);font-size:.78rem;display:grid;gap:4px}
       <h1>Your shop, by the numbers</h1>
       <span class="file">Sales, pricing, your binder, graded cards and pack openers - read straight from your save.</span>
     </div>
-    <p class="privacy"><span><b>Your information stays only on your computer. The save is read by your browser and never transmitted anywhere.</span></p>
+    <p class="privacy"><span><b>Your information stays only on your computer.</b> The save is read by your browser and never transmitted anywhere.</span></p>
+    <div class="where">
     <div class="path"><code id="path-win">%USERPROFILE%\AppData\LocalLow\OPNeonGames\Card Shop Simulator</code><button class="btn small" data-copy="path-win">Copy</button></div>
-    <p class="sub" style="margin-top:-8px">Where your saves are on Windows. Paste this into the file window's address bar.</p>
-    <details class="sub" style="margin-top:-8px"><summary style="cursor:pointer;color:var(--accent-ink)">Playing on Steam Deck or Linux?</summary>
-      <div class="path" style="margin-top:8px"><code id="path-linux">~/.steam/steam/steamapps/compatdata/3070070/pfx/drive_c/users/steamuser/AppData/LocalLow/OPNeonGames/Card Shop Simulator</code><button class="btn small" data-copy="path-linux">Copy</button></div></details>
+    <p class="sub">Where your saves are on Windows. Paste this into the file window's address bar.</p>
+    <details class="sub"><summary style="cursor:pointer;color:var(--accent-ink)">Playing on Steam Deck or Linux?</summary>
+      <div class="path" style="margin-top:6px"><code id="path-linux">~/.steam/steam/steamapps/compatdata/3070070/pfx/drive_c/users/steamuser/AppData/LocalLow/OPNeonGames/Card Shop Simulator</code><button class="btn small" data-copy="path-linux">Copy</button></div></details>
+    </div>
     <div class="drop" id="drop">
       <div class="cards" id="drop-cards"></div>
       <strong>Drop a save file anywhere on this page</strong><span class="sub">for example savedGames_Release0.json</span>
