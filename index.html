@@ -293,6 +293,7 @@ dialog::backdrop{background:rgba(10,6,22,.7);backdrop-filter:blur(3px)}
 footer{color:var(--muted);font-size:.9rem;line-height:1.2;display:grid;gap:2px;text-align:center;max-width:860px;justify-self:center;width:100%}
 footer a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 footer a:hover{color:var(--ink)}
+footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
 @media (max-width:560px){.row{grid-template-columns:1fr auto}.row .bar{grid-column:1/-1;grid-row:2}.binder{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
 
 /* ===== printable report (report.js) =====
@@ -626,6 +627,9 @@ footer a:hover{color:var(--ink)}
   </nav>
 
   <footer>
+    <!-- Contact line. The address is put together by script when the page loads (see render.js) so it
+         isn't sitting in the page source for spam bots to collect; visitors still see a normal email link. -->
+    <span class="contact" id="contact">Feedback or found an issue? Email us.</span>
     <span>Unofficial fan tool for TCG Card Shop Simulator, inspired by <a href="https://tcgcardshopsim.pythonanywhere.com/" target="_blank" rel="noopener">Koala</a> and <a href="https://tcgsavereader.pythonanywhere.com/" target="_blank" rel="noopener">Magrave</a>'s work.</span>
     <span>Not affiliated with OPNeon Games - all game art and data &copy; OPNeon Games.</span>
   </footer>
@@ -1654,6 +1658,9 @@ function setHoverAnim(on){
 { const saved = store.get('csl-anim');
   setHoverAnim(saved !== null ? saved === '1' : !matchMedia('(prefers-reduced-motion: reduce)').matches); }
 $('b-anim').onchange = e => setHoverAnim(e.target.checked);
+// Footer contact link, assembled here rather than written in the HTML so basic scrapers don't find it.
+{ const a = ['topdecktomtcg', 'gmail.com'].join('@');
+  $('contact').innerHTML = `Feedback or found an issue? Email <a href="mailto:${a}?subject=${encodeURIComponent('TCG Stats feedback')}">${a}</a>`; }
 paintStaticAssets();
 wireImport();
 (() => {
