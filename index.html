@@ -260,7 +260,7 @@ dialog::backdrop{background:rgba(10,6,22,.7);backdrop-filter:blur(3px)}
 .drop .cards{display:flex;gap:6px;margin-bottom:6px}
 .status{font-size:.86rem;margin:0;color:var(--ink-2)}
 .status.ok{color:var(--pos)} .status.err{color:var(--neg)}
-footer{color:var(--muted);font-size:.78rem;display:grid;gap:4px}
+footer{color:var(--muted);font-size:.9rem;line-height:1.2;display:grid;gap:2px;text-align:center;max-width:860px;justify-self:center;width:100%}
 @media (max-width:560px){.row{grid-template-columns:1fr auto}.row .bar{grid-column:1/-1;grid-row:2}.binder{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
 </style>
 </head>
@@ -528,8 +528,8 @@ footer{color:var(--muted);font-size:.78rem;display:grid;gap:4px}
   <dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
 
   <footer>
-    <span>TCG Stats is a free, unofficial fan tool and isn't affiliated with OPNeon Games. Card art and game data © OPNeon Games, used with their permission - nothing here is for sale. Your save is read in your browser and never uploaded. Built on the community save viewers by Koala and Magrave.</span>
-    <span id="foot-mem">The page remembers the last save you opened, in this browser only.</span>
+    <span>Unofficial fan tool for TCG Card Shop Simulator, inspired by Koala and Magrave's work.</span>
+    <span>Not affiliated with OPNeon Games - all game art and data &copy; OPNeon Games.</span>
   </footer>
 </div>
 
@@ -772,7 +772,7 @@ async function openSave(file){
     if (!('m_CurrentDay' in d) || !('m_CardCollectedList' in d)) throw new Error('this doesn’t look like a Card Shop Simulator save');
     const M = buildModel(d, {name: file.name, date: file.lastModified});
     const ok = store.set(MODEL_KEY, JSON.stringify(M));
-    $('foot-mem').textContent = ok ? 'The page remembers the last save you opened, in this browser only.' : 'This save is too big for the browser to remember, so you’ll need to open it again next time.';
+    if (!ok) console.warn('Save too large to remember in localStorage; it will need to be opened again next visit.');
     setStatus('st-go', '');
     showDashboard(M);
   } catch (e) { console.error(e); setStatus('st-go', `Could not read ${file.name} (${e.message}).`, 'err'); }
