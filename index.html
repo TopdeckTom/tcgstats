@@ -1178,7 +1178,8 @@ function render(S){
     const missing = CARDS.filter(c => !c.n && SET_DEF[c.set].kind !== 'other');
     const T = S.tournament, achLeft = GAME.ach.length - sum(S.ach.slice(0, GAME.ach.length));
     const items = [
-      opCards.length && {go: () => goTo('stock'), icon: 'u/booster', t: `${money(valOf(opCards))} in the openers`, s: `${n0(unitsOf(opCards))} cards waiting in ${S.openers.length} openers`},
+      opCards.length && {go: () => goTo('stock'), icon: 'u/booster', t: `${money(valOf(opCards))} in the openers`, s: (() => { const w = S.openers.filter(o => o.cards.length).length;   // only openers actually holding cards
+          return `${n0(unitsOf(opCards))} cards waiting in ${w === S.openers.length ? `all ${w}` : `${w} of your ${S.openers.length}`} openers`; })()},
       {go: () => goTo('cards', {cview: 'missing'}), icon: 'u/cards', ok: !missing.length, t: missing.length ? `${missing.length} cards missing` : 'Every card collected', s: missing.length ? `${money(sum(missing, c => c.price))} to buy them all at market value` : 'Across all opened sets'},
       T.hosting && {go: () => goTo('graded'), icon: 'u/trophy', t: `Tournament: ${T.signed} / ${T.maxPlayers} signed up`, s: `${money(T.fee)} entry · ${money(T.value)} prize pool`},
       {go: () => goTo('records'), icon: 'u/ranking', ok: !achLeft, t: achLeft ? `${achLeft} achievement${achLeft > 1 ? 's' : ''} left` : 'All achievements done', s: `${GAME.ach.length - achLeft} of ${GAME.ach.length} unlocked`},
