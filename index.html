@@ -566,7 +566,8 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
           <div class="mini" id="tn-mini"></div>
         </section>
       </div>
-      <section class="panel">
+      <!-- hidden when no tournament is set up (render.js) -->
+      <section class="panel" id="tn-prizes-panel">
         <div class="panel-head"><div><h2>Tournament prizes</h2></div></div>
         <div id="tn-prizes" style="display:grid;gap:14px"></div>
       </section>
@@ -605,7 +606,7 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
         <div class="chart" id="ch-cust"></div>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>Daily reports</h2><p class="sub">The 30 finished days the game keeps, plus today</p></div><button class="btn small" id="hist-csv">Export CSV</button></div>
+        <div class="panel-head"><div><h2>Daily reports</h2><p class="sub" id="hist-sub">The 30 finished days the game keeps, plus today</p></div><button class="btn small" id="hist-csv">Export CSV</button></div>
         <div class="tbl"><table><thead id="hist-head"></thead><tbody id="hist"></tbody></table></div>
       </section>
     </div>
@@ -773,6 +774,9 @@ function buildModel(d, meta){
   // ---- card sets
   const sets = [];
   for (const def of SETS) {
+    // Skip a set the save has no data for at all, e.g. Ascension in saves made before the Ascension update.
+    // (A set the save does list but the player hasn't opened yet still shows, with every card missing.)
+    if (!(('m_CardCollectedList' + def.key) in d)) continue;
     const cnt = d['m_CardCollectedList' + def.key] || [], gen = d['m_GenCardMarketPriceList' + def.key] || [];
     let size = def.kind === 'monster' ? 12 * GAME.monsters.length : def.kind === 'ghost' ? 2 * GAME.ghosts.length : 0;
     if (def.kind === 'other') gen.forEach((g, i) => { if (g && g.generatedMarketPrice) size = i + 1; });
@@ -844,7 +848,7 @@ function buildModel(d, meta){
   const reviews = (d.m_CustomerReviewDataList || []).map(r => ({day: r.day, h: r.hour, m: r.minute, stars: r.starLevel, who: r.customerName || '', type: r.customerReviewType, item: r.itemType}));
   const ach = (d.m_IsAchievementUnlocked || []).slice(0, 60).map(x => x ? 1 : 0);
   return {
-    v: 1, file: meta.name, fileDate: meta.date, savedAt: Date.now(),
+    v: 2, file: meta.name,   // v2: sets missing from the save are skipped (older remembered saves are rebuilt) fileDate: meta.date, savedAt: Date.now(),
     player: d.m_PlayerName || 'Unnamed shop', day: d.m_CurrentDay, level: lvl, xp: d.m_ShopExpPoint || 0,
     coins: d.m_CoinAmountDouble ?? d.m_CoinAmount ?? 0, rating: d.m_CustomerReviewScoreAverage || 0, reviewCount: d.m_CustomerReviewCount || 0,
     rooms, whRooms, lotB: !!d.m_IsWarehouseRoomUnlocked, workers: (d.m_IsWorkerHired || []).filter(Boolean).length,
@@ -866,18 +870,26 @@ const setStatus = (id, text, kind) => { const el = $(id); el.textContent = text;
 let loading = false;
 async function openSave(file){
   if (!file || loading) return;
-  if (!/\.json$/i.test(file.name)) { showImport(); setStatus('st-go', `"${file.name}" isn't a save file. Pick a savedGames_Release*.json file.`, 'err'); return; }
+  if (!/\.json$/i.test(file.name)) { showImport(); setStatus('st-go', `"${file.name}" isn't a save file. Pick a savedGames_Release*.json file from the save folder.`, 'err'); return; }
   loading = true; showImport();
   setStatus('st-go', `Reading ${file.name}…`);
+  // Plain-language messages for the ways a file can fail (shown under the drop box).
+  const NOT_SAVE = 'This doesn’t look like a TCG Card Shop Simulator save. Pick a savedGames_Release*.json file from the save folder.';
+  const DAMAGED = 'This file looks incomplete or damaged. The game may have been saving when it was copied - try again, or open one of the savedGames_ReleaseBackupFile saves from the same folder.';
   try {
-    const d = parseJson(await file.text());
-    if (!('m_CurrentDay' in d) || !('m_CardCollectedList' in d)) throw new Error('this doesn’t look like a Card Shop Simulator save');
+    let d;
+    try { d = parseJson(await file.text()); }
+    catch (e) { console.error(e); setStatus('st-go', `Could not read ${file.name}. ${DAMAGED}`, 'err'); return; }
+    if (!d || typeof d !== 'object' || Array.isArray(d) || !('m_CurrentDay' in d) || !('m_CardCollectedList' in d)) { setStatus('st-go', `Could not read ${file.name}. ${NOT_SAVE}`, 'err'); return; }
     const M = buildModel(d, {name: file.name, date: file.lastModified});
     const ok = store.set(MODEL_KEY, JSON.stringify(M));
     if (!ok) console.warn('Save too large to remember in localStorage; it will need to be opened again next visit.');
     setStatus('st-go', '');
     showDashboard(M);
-  } catch (e) { console.error(e); setStatus('st-go', `Could not read ${file.name} (${e.message}).`, 'err'); }
+  } catch (e) {
+    // Anything else is a bug on our side: say so, and keep the technical detail for the feedback email.
+    console.error(e); setStatus('st-go', `Something went wrong reading ${file.name}. Please email the feedback address below with the file name (error: ${e.message}).`, 'err');
+  }
   finally { loading = false; $('in-file').value = ''; }
 }
 function showImport(){
@@ -933,8 +945,9 @@ function frame(H, n, max, min, xLabel){
   const iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b, y = v => PAD.t + ih - (v - min) / (max - min) * ih, step = iw / n;
   let g = '';
   const nT = min < 0 && STEP ? Math.round((max - min) / STEP) : 4; STEP = 0;
+  const tickStep = (max - min) / nT, tick = v => tickStep < 1 ? String(+v.toFixed(2)) : short(v);   // e.g. 0, 0.25, 0.5 rather than 0, 0, 1
   for (let k = 0; k <= nT; k++) { const v = min + (max - min) * k / nT, yy = y(v);
-    g += `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${yy}" y2="${yy}" stroke="var(${Math.abs(v) < 1e-9 ? '--axis' : '--grid'})"/><text x="${PAD.l - 7}" y="${yy + 4}" text-anchor="end">${short(v)}</text>`; }
+    g += `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${yy}" y2="${yy}" stroke="var(${Math.abs(v) < 1e-9 ? '--axis' : '--grid'})"/><text x="${PAD.l - 7}" y="${yy + 4}" text-anchor="end">${tick(v)}</text>`; }
   const every = Math.ceil(n / 8);
   for (let i = 0; i < n; i++) if (i % every === 0 || (i === n - 1 && i % every >= every / 2)) g += `<text x="${PAD.l + step * i + step / 2}" y="${H - 7}" text-anchor="middle">${esc(xLabel(i))}</text>`;
   return {y, step, g, ih};
@@ -1058,7 +1071,8 @@ function reportData(X){
   // shop summary (same numbers as the Home tab)
   sections.push({title: 'Shop summary', facts: [
     fact('Cash', S.coins, 'money'), fact('Collection value', collValue, 'money'), fact('Cards in binder', collCopies),
-    fact('Avg. profit / day', avg, 'money', `last ${S.history.length} days`), fact('Avg. revenue / day', avgRev, 'money'),
+    ...(S.history.length ? [fact('Avg. profit / day', avg, 'money', `last ${S.history.length} days`), fact('Avg. revenue / day', avgRev, 'money')]
+      : [fact('Avg. profit / day', '—', 'text', 'no finished days yet'), fact('Avg. revenue / day', '—', 'text')]),
     fact('Lifetime net', lifeNet, 'money'), fact('Lifetime revenue', rev(L), 'money'), fact('Packs opened', L.cardPackOpened || 0),
     fact('Shop Lot A', S.rooms, 'n0', 'expansions'), S.lotB ? fact('Shop Lot B', S.whRooms, 'n0', 'expansions') : fact('Shop Lot B', 'locked', 'text'),
     fact('Workers', S.workers), fact('Customers served', L.customerVisited || 0), fact('Reviews', S.reviewCount || 0)]});
@@ -1273,7 +1287,8 @@ function render(S){
   const lifeNet = net(L);
   $('kpis').innerHTML = kpiHTML('u/cash', 'Cash', money(S.coins), 'money on hand')
     + kpiHTML('u/cards', 'Collection value', money(collValue), `${short(collCopies)} cards in your binder`)
-    + kpiHTML('u/levelup', 'Avg. profit / day', money(avg), `on ${money(avgRev)} revenue · last ${S.history.length} days`)
+    + (S.history.length ? kpiHTML('u/levelup', 'Avg. profit / day', money(avg), `on ${money(avgRev)} revenue · last ${S.history.length} days`)
+        : kpiHTML('u/levelup', 'Avg. profit / day', '—', 'no finished days in this save yet'))
     + kpiHTML('u/ranking', 'Lifetime net', money(lifeNet), `${money(rev(L))} revenue since opening`);
   {
     const missing = CARDS.filter(c => !c.n && SET_DEF[c.set].kind !== 'other');
@@ -1498,18 +1513,18 @@ function render(S){
     $('wallet').innerHTML = [['Regular', '95.3%', Wl.base], ['Wealthy', '4.7%', Wl.base * 2], ['Rich', '0.3%', Wl.base * 4]].map(([k, p, v]) => `<tr><td>${k}</td><td class="n">${p}</td><td class="n"><b>${money(v)}</b></td></tr>`).join('');
     $('rating').textContent = (S.rating || 0).toFixed(2); $('ratestars').innerHTML = starRow(S.rating, 22);
     const nRev = S.reviews.length;
-    $('rev-sub').textContent = `${n0(S.reviewCount)} reviews · last ${nRev} broken down below`;
+    $('rev-sub').textContent = nRev ? `${n0(S.reviewCount)} reviews · last ${nRev} broken down below` : 'No reviews yet';
     $('stars').innerHTML = [5, 4, 3, 2, 1].map(s => { const c = S.reviews.filter(r => r.stars === s).length; return rowBar(s + ' ★', c, nRev, '', s >= 4 ? '--c1' : s === 3 ? '--c3' : '--c2', `${c}`); }).join('');
-    REDRAW.reviews = () => showRows('reviews', revRows, 6, 2);
+    REDRAW.reviews = () => showRows('reviews', revRows, 6, 2, 'No reviews yet.');
     const revRows = S.reviews.slice().reverse().map(r => `<tr><td><span style="display:flex;gap:1px">${starRow(r.stars, 13)}</span><span class="dim" style="font-size:.72rem">Day ${r.day} · ${esc(r.who)}</span></td><td class="wr" style="font-size:.78rem">${r.item >= 0 ? `<div class="namecell">${img('p/' + r.item, 'ico')}${esc(itemName(r.item))}</div>` : '<span class="dim">the shop</span>'}</td></tr>`);
-    showRows('reviews', revRows, 6, 2);
+    showRows('reviews', revRows, 6, 2, 'No reviews yet.');
   }
 
   // ---------- openers & stock ----------
   {
     const op = S.openers, opVal = valOf(opCards), busy = op.filter(o => o.busy), packs = sum(op, o => o.packs);
     $('stock-kpis').innerHTML = kpiHTML('u/booster', 'Auto pack openers', n0(op.length), `${n0(busy.length)} running`)
-      + kpiHTML('p/6', 'Packs this batch', n0(packs), `about ${n0(packs / Math.max(1, busy.length))} per opener`)
+      + kpiHTML('p/6', 'Packs this batch', n0(packs), busy.length ? `about ${n0(packs / busy.length)} per running opener` : 'no openers running')
       + kpiHTML('u/cards', 'Cards waiting', n0(unitsOf(opCards)), `${n0(new Set(opCards.map(c => c.set + '|' + c.i)).size)} different cards`)
       + kpiHTML('u/cash', 'Their value', money(opVal), unitsOf(opCards) ? `${unit(opVal / Math.max(1, packs))} per pack opened` : '');
     const agg = new Map();
@@ -1525,7 +1540,8 @@ function render(S){
       + `<tr><td><b>Total</b></td><td class="n"><b>${n0(sum(locRows, r => unitsOf(r.cards)))}</b></td><td class="n"><b>${money(sum(locRows, r => valOf(r.cards)))}</b></td></tr>`;
     const opv = op.map(o => ({...o, value: valOf(o.cards), n: unitsOf(o.cards)}));
     $('op-sub').textContent = `Card value each opener is holding · ${money(opVal)} total`;
-    if (opv.length) chart('stock', () => bars($('ch-openers'), {n: opv.length, H: 210, xLabel: i => '#' + (i + 1), series: [{get: i => opv[i].value, color: '--c4'}],
+    if (opv.length && !opVal) $('ch-openers').innerHTML = `<p class="sub">All ${n0(opv.length)} openers are empty right now.</p>`;
+    else if (opv.length) chart('stock', () => bars($('ch-openers'), {n: opv.length, H: 210, xLabel: i => '#' + (i + 1), series: [{get: i => opv[i].value, color: '--c4'}],
       tipFor: i => `<div>Opener #${i + 1}${opv[i].busy ? ' · running' : ''}</div><div>Packs this batch <b>${n0(opv[i].packs)}</b></div><div>Cards <b>${n0(opv[i].n)}</b></div><div>Value <b>${money(opv[i].value)}</b></div>`}));
     else $('ch-openers').innerHTML = '<p class="sub">No auto pack openers in this save.</p>';
     const setsIn = [...new Set(opCards.map(c => c.set))], cols = [0, 1, 2, 3, 4, 5].flatMap(b => [[b, 0], [b, 1]]);
@@ -1545,7 +1561,7 @@ function render(S){
       + kpiHTML('u/cards', 'Different cards graded', n0(keys.length), `${S.gradingBatch} batch${S.gradingBatch === 1 ? '' : 'es'} out for grading <span class="info" tabindex="0" data-tip="Grading cost per card: ${GAME.grading.map(s => `${s.m_ServiceName} $${n0(s.m_CostPerCard)} (${s.m_ServiceDays} days)`).join(', ')}.">i</span>`)
       + kpiHTML('u/cash', 'Graded at market', money(sum(G, g => g.raw)), 'raw card price, not graded value');
     const dmax = Math.max(1, ...dist);
-    $('gr-dist').innerHTML = dist.map((v, k) => [k + 1, v]).reverse().map(([g, v]) => rowBar(`<span class="grade${g === 10 ? ' g10' : ''}">${g}</span> ${g === 10 ? 'Gem Mint' : ''}`, v, dmax, '', g === 10 ? '--c3' : '--c1')).join('');
+    $('gr-dist').innerHTML = !G.length ? '<p class="sub">No graded cards yet.</p>' : dist.map((v, k) => [k + 1, v]).reverse().map(([g, v]) => rowBar(`<span class="grade${g === 10 ? ' g10' : ''}">${g}</span> ${g === 10 ? 'Gem Mint' : ''}`, v, dmax, '', g === 10 ? '--c3' : '--c1')).join('');
     $('g-grade').innerHTML = '<option value="">All grades</option>' + [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(g => `<option value="${g}">Grade ${g}</option>`).join('');
     $('g-set').innerHTML = '<option value="">All sets</option>' + [...new Set(G.map(g => g.set))].map(s => `<option value="${s}">${esc(setName(s))}</option>`).join('');
     let gview = store.get('csl-gview') || 'cards';
@@ -1569,7 +1585,11 @@ function render(S){
     drawG();
     const T = S.tournament, maxFees = T.fee * T.maxPlayers;
     $('tn-sub').textContent = T.hosting ? (T.isDay ? 'Tournament day is running' : 'Tournament scheduled') : 'No tournament set up';
-    $('tn-mini').innerHTML = [[money(T.fee), 'entry fee'], [`${n0(T.signed)} / ${n0(T.maxPlayers)}`, 'signed up'], [money(T.fee * T.signed), 'fees so far'],
+    // With no tournament set up, the save still holds the last one's settings and prizes. Showing them
+    // would look like a live tournament, so show a plain note and hide the prizes panel instead.
+    $('tn-prizes-panel').hidden = !T.hosting;
+    if (!T.hosting) $('tn-mini').innerHTML = '<p class="sub" style="grid-column:1/-1">When you host a tournament, its entry fee, sign-ups and prize pool show here.</p>';
+    else $('tn-mini').innerHTML = [[money(T.fee), 'entry fee'], [`${n0(T.signed)} / ${n0(T.maxPlayers)}`, 'signed up'], [money(T.fee * T.signed), 'fees so far'],
       [money(T.value), 'prize pool (game value)'], [money(maxFees), 'fees if full'], [maxFees ? (T.value / maxFees * 100).toFixed(0) + '%' : '—', 'prize pool ÷ full fees']]
       .map(([v, l]) => `<div><span class="v">${v}</span><span class="l">${l}</span></div>`).join('');
     const ord = k => ['1st place', '2nd place', '3rd place'][k] || (k + 1) + 'th place';
@@ -1596,7 +1616,7 @@ function render(S){
       $('ach').innerHTML = GAME.ach.map(([n, d, id], k) => { const ok = !!A_[k], pr = PROG[id];
         if (af === 'open' && ok) return '';
         const bar = !ok && pr ? `<div class="bar" style="margin-top:4px"><span style="width:${Math.min(100, (pr[0] || 0) / pr[1] * 100)}%"></span></div>` : '';
-        return `<div class="${ok ? 'ok' : 'no'}">${img(ok ? 'u/trophy' : 'u/lock', 'ico lg')}<span><b>${esc(n)}</b><small>${esc(d)}${!ok && pr ? ` · ${n0(Math.min(pr[0] || 0, pr[1]))} / ${n0(pr[1])}` : ''}</small>${bar}</span></div>`; }).join('') || '<p class="sub">Every achievement unlocked.</p>';
+        return `<div class="${ok ? 'ok' : 'no'}">${img(ok ? 'u/trophy' : 'u/lock', 'ico lg')}<span><b>${esc(n)}</b><small>${esc(d)}${!ok && pr ? ` · ${n0(Math.min(pr[0] || 0, pr[1]))} / ${n0(pr[1])}` : ''}${!ok && pr && (pr[0] || 0) >= pr[1] ? '<br>Goal reached - the game hasn’t marked it unlocked in this save yet' : ''}</small>${bar}</span></div>`; }).join('') || '<p class="sub">Every achievement unlocked.</p>';
     };
     $('ach-filter').onclick = e => { const b = e.target.closest('button'); if (!b) return; af = b.dataset.v; store.set('csl-ach2', af); drawAch(); };
     drawAch();
@@ -1611,12 +1631,17 @@ function render(S){
       [n0(L.smellyCustomerCleaned), 'smelly customers cleaned'], [n0(L.customerDisatisfied), 'unhappy customers'], [n0(L.duelWinCount), 'TCG duels won']]
       .map(([v, l]) => `<div><span class="v">${v}</span><span class="l">${l}</span></div>`).join('');
     const days = [...S.history, {...S.today, day: S.day, live: true}];
+    // Some fields are only kept for today: the game writes 0 into every past day (packs opened, Gem Mint pulls).
+    // A field that is 0 on every finished day is treated as "not recorded" and shown as a dash, not a fake 0.
+    const UNREC = new Set(['cardPackOpened', 'gemMintCardObtained'].filter(k => S.history.length && S.history.every(r => !r[k])));
+    const kept = k => r => r.live || !UNREC.has(k) ? r[k] : null;   // null = not recorded for that day
     const cols = [['Day', r => r.live ? `${r.day} (today)` : r.day], ['Customers', r => r.customerVisited], ['Checkouts', r => r.checkoutCount], ['Unhappy', r => r.customerDisatisfied],
-      ['Products sold', r => r.itemAmountSold], ['Cards sold', r => r.cardAmountSold], ['Revenue', r => r2(rev(r))], ['Costs', r => r2(cost(r))], ['Net profit', r => r2(net(r))], ['Packs opened', r => r.cardPackOpened], ['Gem Mint', r => r.gemMintCardObtained], ['Shop XP', r => r.storeExpGained]];
+      ['Products sold', r => r.itemAmountSold], ['Cards sold', r => r.cardAmountSold], ['Revenue', r => r2(rev(r))], ['Costs', r => r2(cost(r))], ['Net profit', r => r2(net(r))], ['Packs opened', kept('cardPackOpened')], ['Gem Mint', kept('gemMintCardObtained')], ['Shop XP', r => r.storeExpGained]];
     const csvCols = [...cols.slice(0, 6), ['Product $', r => r2(r.totalItemEarning)], ['Card $', r => r2(r.totalCardEarning)], ['Play table $', r => r2(r.totalPlayTableEarning)], ['Supplies', r => r2(r.supplyCost)], ['Upgrades', r => r2(r.upgradeCost)], ['Wages', r => r2(r.employeeCost)], ['Rent', r => r2(r.rentCost)], ['Bills', r => r2(r.billCost)], ...cols.slice(8)];
     const isMoney = h => /Revenue|Costs|Net/.test(h);
     $('hist-head').innerHTML = '<tr>' + cols.map(([h], k) => `<th${k ? ' class="n"' : ''}>${h}</th>`).join('') + '</tr>';
-    const histRows = days.slice().reverse().map(r => '<tr>' + cols.map(([h, f], k) => { const v = f(r); if (!k) return `<td>${v}</td>`; return `<td class="n${isMoney(h) && v < 0 ? ' neg' : ''}">${isMoney(h) ? money(v) : n0(v)}</td>`; }).join('') + '</tr>');
+    const histRows = days.slice().reverse().map(r => '<tr>' + cols.map(([h, f], k) => { const v = f(r); if (!k) return `<td>${v}</td>`; if (v == null) return '<td class="n dim" title="The game doesn’t keep this for past days">—</td>'; return `<td class="n${isMoney(h) && v < 0 ? ' neg' : ''}">${isMoney(h) ? money(v) : n0(v)}</td>`; }).join('') + '</tr>');
+    $('hist-sub').textContent = 'The 30 finished days the game keeps, plus today' + (UNREC.size ? ` · ${[...UNREC].map(k => k === 'cardPackOpened' ? 'packs opened' : 'Gem Mint pulls').join(' and ')} are only recorded for today` : '');
     REDRAW.hist = () => showRows('hist', histRows, 8, cols.length);
     showRows('hist', histRows, 8, cols.length);
     $('hist-csv').onclick = () => downloadCsv(`daily_${fileTag()}.csv`, [csvCols.map(c => c[0]), ...days.map(r => csvCols.map(c => c[1](r)))]);
@@ -1666,7 +1691,7 @@ wireImport();
 (() => {
   let M = null;
   try { M = JSON.parse(store.get(MODEL_KEY) || 'null'); } catch (e) {}
-  if (M && M.v === 1 && M.sets) showDashboard(M, location.hash.slice(1));
+  if (M && M.v === 2 && M.sets) showDashboard(M, location.hash.slice(1));
   else showImport();
 })();
 
