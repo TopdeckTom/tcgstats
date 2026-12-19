@@ -408,10 +408,11 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
     <div class="path"><code id="path-win">%USERPROFILE%\AppData\LocalLow\OPNeonGames\Card Shop Simulator</code><button class="btn small" data-copy="path-win">Copy</button></div>
     <details class="sub"><summary style="cursor:pointer;color:var(--accent-ink)">Playing on Steam Deck or Linux?</summary>
       <div class="path" style="margin-top:6px"><code id="path-linux">~/.steam/steam/steamapps/compatdata/3070070/pfx/drive_c/users/steamuser/AppData/LocalLow/OPNeonGames/Card Shop Simulator</code><button class="btn small" data-copy="path-linux">Copy</button></div></details>
-    <!-- Xbox: console saves can't leave the console. PC Game Pass saves live in the wgs folder as files with no extension; early versions were plain JSON (per the N&N Discord), newer ones seem encrypted. The page accepts extensionless files so people can try. -->
+    <!-- Xbox console saves can't leave the console. PC Game Pass saves are the Steam save JSON gzip-compressed, in wgs\<id>\<GUID folder>\<GUID file>
+         (GameData_0/1/2 are the save files; the small ones are settings). Checked on a real Game Pass save, Dec 2026. import.js unzips them. -->
     <details class="sub"><summary style="cursor:pointer;color:var(--accent-ink)">Playing on Xbox or PC Game Pass?</summary>
-      <p class="sub" style="margin-top:6px">Xbox console saves stay on the console, so those can't be opened here. TCG Stats is made for the Steam version on PC, Steam Deck and Linux.</p>
-      <p class="sub">PC Game Pass is hit or miss. Early versions saved plain files that opened fine, but newer saves seem to be encrypted. If you want to try: open <code>%LOCALAPPDATA%\Packages</code>, then the TCG Card Shop Simulator folder, then <code>SystemAppData\wgs</code>. The save is one of the bigger files inside, with a long random name and no extension. Copy it to your desktop and drag the copy onto this page. If it says the file is encrypted, it won't work, sorry.</p></details>
+      <p class="sub" style="margin-top:6px">PC Game Pass saves work too. Close the game, press <b>Windows key + R</b>, paste <code>%LOCALAPPDATA%\Packages</code> and press Enter. Open the <b>OPNEONGAMES.TCGCardShopSimulator</b> folder, then <b>SystemAppData</b>, <b>wgs</b> and the folder inside. Your saves are the biggest files in the folders there. Drop the newest one on this page.</p>
+      <p class="sub">Xbox console saves stay on the console, so they can't be opened here.</p></details>
     </div>
     <div class="drop" id="drop">
       <div class="cards" id="drop-cards"></div>
@@ -796,6 +797,7 @@ function capacityOf(rooms, lvl, P) {
     toNext: bonus >= 20 ? 0 : Math.max(0, (bonusR + 0.5) - bonus), max, rush: Math.floor(max / 2) + 1, timePer, nextLvl};
 }
 function idxFromCardData(c){
+  if (!c) return null;   // empty card slot (a new shop's displays hold nulls)
   const set = setFor(c.expansionType, c.isDestiny);
   if (!set) return null;
   if (SET_DEF[set].kind === 'ghost') { const g = ghostIndex(c.monsterType); return g < 0 ? null : {set, i: g * 2 + (c.isFoil ? 1 : 0)}; }
@@ -1028,7 +1030,7 @@ function buildModel(d, meta){
     shelves: typesOf(d.m_ShelfSaveDataList), tables: typesOf(d.m_PlayTableSaveDataList), generic: typesOf(d.m_InteractableObjectSaveDataList),
     // each card display in save order, with the game's market value of every card on it (graded cards at their graded value)
     cardShelves: (d.m_CardShelfSaveDataList || []).map(s => ({type: s.objectType, value: r2((s.cardDataList || []).reduce((t, c) => {
-      const k = idxFromCardData(c); return t + (k && c.monsterType > 0 ? gradedValue(k.set, k.i, c.cardGrade || 0) : 0); }, 0))})),
+      if (!c) return t; const k = idxFromCardData(c); return t + (k && c.monsterType > 0 ? gradedValue(k.set, k.i, c.cardGrade || 0) : 0); }, 0))})),
     registers: (d.m_CashCounterSaveDataList || []).length,
     lightSec: ((d.m_LightTimeData || {}).m_ShopLightOnTimer) || 0,
   };
@@ -1103,6 +1105,16 @@ function buildModel(d, meta){
 // ================= opening a save =================
 const setStatus = (id, text, kind) => { const el = $(id); el.textContent = text; el.className = 'status' + (kind ? ' ' + kind : ''); };
 let loading = false;
+// PC Game Pass saves are the same JSON as Steam's, gzip-compressed (they start with the bytes 1F 8B).
+// Checked Dec 2026 against a fresh Game Pass save: GameData_0/1/2 in the wgs folder, no encryption.
+async function readSaveText(file){
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('gzip not supported in this browser');
+    return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  return new TextDecoder().decode(bytes);
+}
 async function openSave(file){
   if (!file || loading) return;
   // .json from Steam, or no extension at all (PC Game Pass keeps saves as files with long random names). Anything else is turned away.
@@ -1115,9 +1127,9 @@ async function openSave(file){
   const DAMAGED = 'This file looks incomplete or damaged. The game may have been saving when it was copied - try again, or open one of the savedGames_ReleaseBackupFile saves from the same folder.';
   try {
     let d;
-    try { d = parseJson(await file.text()); }
-    catch (e) { console.error(e); setStatus('st-go', `Could not read ${file.name}. ${noExt ? 'If this is a PC Game Pass save, it looks like it\'s encrypted, so it can\'t be opened here.' : DAMAGED}`, 'err'); return; }
-    if (!d || typeof d !== 'object' || Array.isArray(d) || !('m_CurrentDay' in d) || !('m_CardCollectedList' in d)) { setStatus('st-go', `Could not read ${file.name}. ${NOT_SAVE}`, 'err'); return; }
+    try { d = parseJson(await readSaveText(file)); }
+    catch (e) { console.error(e); setStatus('st-go', `Could not read ${file.name}. ${DAMAGED}`, 'err'); return; }
+    if (!d || typeof d !== 'object' || Array.isArray(d) || !('m_CurrentDay' in d) || !('m_CardCollectedList' in d)) { setStatus('st-go', `Could not read ${file.name}. ${noExt ? 'That file is the game\'s settings, not a save. On PC Game Pass, pick one of the bigger files instead.' : NOT_SAVE}`, 'err'); return; }
     const M = buildModel(d, {name: file.name, date: file.lastModified});
     const ok = store.set(MODEL_KEY, JSON.stringify(M));
     if (!ok) console.warn('Save too large to remember in localStorage; it will need to be opened again next visit.');
