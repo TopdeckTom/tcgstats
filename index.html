@@ -118,6 +118,8 @@ img{display:block}
 .kpi .s{font-size:.78rem;color:var(--ink-2)}
 details code{font:.78rem var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
 .ledger td{padding:5px 8px;white-space:normal}
+.skills-how{margin:-4px 0 14px;max-width:80ch}
+.ledger tr.sec td{padding-top:16px;font:700 .66rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 td.rev{white-space:normal}
 td.rev .rh{display:flex;align-items:center;gap:8px;font-size:.72rem}
 td.rev .rt{font-size:.82rem;margin:3px 0 2px;color:var(--ink)}
@@ -299,7 +301,7 @@ dialog::backdrop{background:rgba(10,6,22,.7);backdrop-filter:blur(3px)}
 .worker .wset dd{margin:0;color:var(--ink)}
 .worker .wset small{color:var(--muted);font-size:.74rem}
 .worker .rows{display:grid;gap:5px}
-.worker .wt{display:grid;grid-template-columns:minmax(96px,1.3fr) 1fr 22px 44px 46px;gap:8px;align-items:center;font-size:.78rem}
+.worker .wt{display:grid;grid-template-columns:minmax(78px,1.3fr) minmax(20px,1fr) 20px 40px 42px 38px;gap:6px;align-items:center;font-size:.78rem}
 .worker .wt>:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 .worker .wt.hd{font-size:.66rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .worker .wt.zero{color:var(--muted)}
@@ -647,6 +649,7 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
       <section class="kpis" id="staff-kpis"></section>
       <section class="panel">
         <div class="panel-head"><div><h2>Your staff <span class="info" tabindex="0" data-tip="Speeds, wages and hiring fees are the game's own numbers, from the game wiki's Mechanics and Formulas page. Tasks, price settings and experience come from your save. Skill levels use the game&apos;s own XP steps: Lv 1 at 250 XP up to Lv 10 (max) at 70,000.">i</span></h2><p class="sub" id="staff-sub"></p></div></div>
+        <p class="sub skills-how">How skills work: each level in a task makes the worker 7% faster at it (Lv 10 is 70% faster). A bonus boost counts as extra levels on every task, up to 90% faster. Workers also walk a bit faster as their average level goes up. <b>Next</b> is the XP still needed for the next level.</p>
         <div class="staff" id="staff"></div>
       </section>
     </div>
@@ -793,7 +796,10 @@ function capacityOf(rooms, lvl, P) {
   const timePer = Math.min(Math.max(8 - rooms * 0.05 - lvl * 0.05, 4), 10);
   // next +1 from shop level (shown level = raw + 1)
   let nextLvl = null; for (let L = lvl + 1; L < lvl + 400; L++) if (Math.min(Math.max(CAP_BASE + a + capacityParts(rooms, L).b, 3), 30) > base) { nextLvl = L + 1; break; }
-  return {a, b, base, baseCapped: CAP_BASE + a + b > 30, decoCount, decoQty, decoCost, diy, diyItems, cards, cardValue, shown, raw, bonus, bonusR,
+  // Visits a day: a work day (8 AM - 9 PM) is 780 real seconds, one new customer per timer tick, skipped while the shop is full
+  // (CustomerManager.Update / CustomerEnterShop; LightManager runs 1 game minute per real second).
+  const timed = Math.floor(780 / timePer);
+  return {timed, mostVisits: timed + Math.floor(max / 2) + 1, a, b, base, baseCapped: CAP_BASE + a + b > 30, decoCount, decoQty, decoCost, diy, diyItems, cards, cardValue, shown, raw, bonus, bonusR,
     toNext: bonus >= 20 ? 0 : Math.max(0, (bonusR + 0.5) - bonus), max, rush: Math.floor(max / 2) + 1, timePer, nextLvl};
 }
 function idxFromCardData(c){
@@ -1591,7 +1597,14 @@ function render(S){
         + line('DIY furniture', '+' + f2(C.diy), diyList ? diyList + '.' : 'Black and white play tables (+0.2 each), Tetramon shelves (+1 each) and similar DIY items.')
         + line(`Cards on display (${C.shown} displays, ${money(C.cardValue)})`, '+' + f2(C.cards), 'Cards in display cases, display tables and projectors add market value ÷ $50,000 × the display\'s bonus (0.2 to 0.5). Card market prices move daily, so this moves too. In the current game code the total carries over from one display to the next, so displays later in the list count the cards before them as well.')
         + line('Decoration bonus', C.raw > 20 ? `+${f2(C.raw)}, capped → <b>+20</b>` : `+${f2(C.bonus)} → <b>+${C.bonusR}</b>`, `Capped at +20 and rounded to the nearest whole number (x.5 rounds to even).${C.raw > 20 ? ' You are over the cap by ' + f2(C.raw - 20) + '.' : C.toNext ? ' ' + f2(C.toNext) + ' more for the next +1.' : ''}`, 'sum')
-        + line('Store capacity', `<b>${C.max}</b>`, '', 'total');
+        + line('Store capacity', `<b>${C.max}</b>`, '', 'total')
+        + `<tr class="sec"><td colspan="2">Visits per day</td></tr>`
+        + line('Morning rush', '+' + C.rush, 'Half your capacity plus one, spawned near the shop when the day starts. They wander off if you take too long to open.')
+        + line(`Timed arrivals (one every ${C.timePer.toFixed(2).replace(/\.?0+$/, '')} s)`, '+' + C.timed, `The work day (8 AM to 9 PM) lasts 780 real seconds and a new customer is sent every ${C.timePer.toFixed(2).replace(/\.?0+$/, '')} seconds. Higher level and more Lot A expansions shorten the wait, down to 4 seconds. An arrival is skipped if the shop is full at that moment.`)
+        + line('Most visits a day', `<b>${C.mostVisits}</b>`, 'The most customers the game can send you in a day at your current size, level and decorations. Real days come in lower because arrivals are skipped while the shop is full.', 'total')
+        + (() => { const h = (S.history || []).filter(r => r.customerVisited > 0); if (!h.length) return '';
+            const avg = sum(h, r => r.customerVisited) / h.length;
+            return line(`Your average (last ${h.length} days)`, `${n0(avg)} <span class="dim">(${Math.round(avg / C.mostVisits * 100)}%)</span>`, 'From the daily reports in your save. Past days used the shop size and level you had then, so early days can sit well below today\'s most.'); })();
       $('cap-tip').dataset.tip = `How many customers can be in your shop at the same time, worked out the same way as the game (CustomerManager in the game code). Customers sitting at play tables or in a tournament don't count against it. At opening the game sends in half your capacity plus one, then tries to bring in another customer about every ${f2(C.timePer)} seconds while there is room.`;
     }
     if (B) {
@@ -1927,11 +1940,12 @@ function render(S){
       const secs = s => s.toFixed(2) + 's';
       const tasks = [1, 2, 3, 4, 5, 6].map(t => ({t, x: w.xp[t] || 0, lv: skillLevel(w.xp[t] || 0)})).sort((a, b) => b.lv - a.lv || b.x - a.x);
       const avgLv = sum(tasks, k => k.lv) / 6, walk = walkBase + 0.03 * (avgLv + boost);
-      const xpRows = `<div class="wt hd"><span>Task</span><span>Skill</span><span>Lv</span><span>Speed</span><span>XP</span></div>` + tasks.map(({t, x, lv}) => {
+      const xpRows = `<div class="wt hd"><span>Task</span><span>Skill</span><span>Lv</span><span>Speed</span><span>XP</span><span>Next</span></div>` + tasks.map(({t, x, lv}) => {
+        const next = lv >= 10 ? '<span class="dim">Max</span>' : `<span title="${n0(SKILL_XP[lv] - x)} more XP for Lv ${lv + 1} (${n0(SKILL_XP[lv])} XP)">${short(SKILL_XP[lv] - x)}</span>`;
         const f = factor(lv);
         const sp = t === 1 ? [Math.max(0.25, changeBase * 1.33 * f), Math.max(0.2, changeBase * f)] : [Math.max(0.15, restockBase * f)];
         const tip = t === 1 ? `${secs(sp[0])} to scan each item, ${secs(sp[1])} to give change` : `${secs(sp[0])} per item`;
-        return `<div class="wt${lv ? '' : ' zero'}"><span>${esc(taskName(t))}</span><span class="bar"><span style="width:${lv * 10}%;background:var(${lv >= 10 ? '--c1' : '--c3'})"></span></span><b>${lv}</b><span title="${tip}">${secs(sp[0])}</span><span>${x ? short(x) : '0'}</span></div>`; }).join('');
+        return `<div class="wt${lv ? '' : ' zero'}"><span>${esc(taskName(t))}</span><span class="bar"><span style="width:${lv * 10}%;background:var(${lv >= 10 ? '--c1' : '--c3'})"></span></span><b>${lv}</b><span title="${tip}">${secs(sp[0])}</span><span>${x ? short(x) : '0'}</span>${next}</div>`; }).join('');
       // Worker settings as label / value rows; the muted note after a value is a detail, not the setting itself
       const notes = [
         ['Item prices', `${markup(w.itemMul)}`, w.roundUp ? 'rounded up' : ''],
