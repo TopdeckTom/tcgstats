@@ -282,7 +282,10 @@ dialog::backdrop{background:rgba(10,6,22,.7);backdrop-filter:blur(3px)}
 .worker .tags{display:flex;flex-wrap:wrap;gap:5px}
 .worker .tags span{font:700 .7rem var(--sans);padding:2px 7px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--ink-2)}
 .worker .tags b{color:var(--ink)}
-.worker ul{margin:0;padding-left:16px;font-size:.8rem;color:var(--ink-2)}
+.worker .wset{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0;font-size:.8rem;align-items:baseline}
+.worker .wset dt{color:var(--muted);font-weight:600}
+.worker .wset dd{margin:0;color:var(--ink)}
+.worker .wset small{color:var(--muted);font-size:.74rem}
 .worker .rows{gap:4px} .worker .row{grid-template-columns:minmax(70px,90px) 1fr minmax(60px,auto);font-size:.78rem}
 
 /* achievements */
@@ -1353,7 +1356,7 @@ function render(S){
   // ---------- hero ----------
   $('shop').textContent = S.player;
   $('savefile').textContent = `${S.file} · saved ${new Date(S.fileDate).toLocaleString('en-US', {dateStyle: 'medium', timeStyle: 'short'})}`;
-  $('chips').innerHTML = [['u/levelup', 'Level', n0(S.level)], [null, 'Day', n0(S.day)], ['a/CustomerReview', 'Rating', (S.rating || 0).toFixed(2)],
+  $('chips').innerHTML = [[null, 'Level', n0(S.level)], [null, 'Day', n0(S.day)], ['a/CustomerReview', 'Rating', (S.rating || 0).toFixed(2)],
     ['u/booster', 'Packs opened', short(L.cardPackOpened || 0)], // Game wording: Shop Lot A and Shop Lot B, each with its own expansions (the save calls Lot B the "warehouse room").
     ['a/ExpandShop', 'Shop Lot A', `${S.rooms} expansions`], ['a/ExpandShop', 'Shop Lot B', S.lotB ? `${S.whRooms} expansions` : 'locked'], ['a/Hiring', 'Workers', S.workers]]
     .map(([ic, k, v]) => `<span class="chip">${ic ? img(ic) : ''}${k} <b>${v}</b></span>`).join('');
@@ -1688,7 +1691,7 @@ function render(S){
       + kpiHTML('u/cash', 'Hiring fees', money(sum(hired, w => w.d[4])), 'what it cost to hire them')
       + kpiHTML('u/levelup', 'Maxed skills', `${sum(hired, w => w.xp.slice(1, 7).filter(x => skillLevel(x) >= 10).length)} of ${hired.length * 6}`, `${short(sum(hired, w => sum(w.xp)))} XP across all tasks`);
     $('staff-sub').textContent = hired.length ? `${hired.length} hired · not hired yet shown faded` : 'No one hired yet - every worker below is still available';
-    const markup = m => { const p = Math.round((m - 1) * 100); return p ? (p > 0 ? '+' : '−') + Math.abs(p) + '%' : 'at market'; };
+    const markup = m => { const p = Math.round((m - 1) * 100); return p > 0 ? `+${p}% over market` : p < 0 ? `${-p}% under market` : 'At market'; };
     $('staff').innerHTML = SF.slice().sort((a, b) => b.hired - a.hired || a.k - b.k).map(w => {
       const [name, lvl, co, rs, fee, pay, , , , , , , sharp] = w.d;
       const head = `<div class="whead">${img('u/w' + w.k, 'face')}<h3>${esc(name)}<small>${w.hired ? 'Hired' : `Unlocks at level ${lvl}`}</small></h3></div>
@@ -1697,16 +1700,17 @@ function render(S){
       // Tasks 1-6 are the real jobs (0 is resting); bar = skill level out of 10
       const xpRows = w.xp.map((x, t) => [t, x]).filter(([t, x]) => t >= 1 && t <= 6 && x > 0).sort((a, b) => b[1] - a[1])
         .map(([t, x]) => rowBar(esc(taskName(t)), skillLevel(x), 10, '', skillLevel(x) >= 10 ? '--c1' : '--c3', `Lv ${skillLevel(x)} · ${short(x)} XP`)).join('');
+      // Worker settings as label / value rows; the muted note after a value is a detail, not the setting itself
       const notes = [
-        `Item prices: market ${markup(w.itemMul)}${w.roundUp ? ', rounded up' : ''}`,
-        w.skipCard ? 'Leaves card prices alone' : `Card prices: market ${markup(w.cardMul)}${w.roundUpCard ? ', rounded up' : ''}${w.skipCardRestock ? ' (not while restocking)' : ''}`,
-        w.noLabel ? 'Fills shelves even without a price label' : '',
-        w.boosts ? `Bonus boosted ${w.boosts}×` : '',
-        sharp ? 'Leaves at 9 PM sharp' : 'Stays until the last customer leaves',
-      ].filter(Boolean).map(t => `<li>${t}</li>`).join('');
+        ['Item prices', `${markup(w.itemMul)}`, w.roundUp ? 'rounded up' : ''],
+        ['Card prices', w.skipCard ? 'Not set' : markup(w.cardMul), w.skipCard ? 'leaves them alone' : [w.roundUpCard && 'rounded up', w.skipCardRestock && 'not while restocking'].filter(Boolean).join(', ')],
+        w.noLabel && ['Shelves', 'Fills unlabeled', 'no price tag needed'],
+        w.boosts && ['Bonus boost', `${w.boosts}×`, ''],
+        ['Goes home', sharp ? '9 PM sharp' : 'After last customer', ''],
+      ].filter(Boolean).map(([k, v, d]) => `<dt>${k}</dt><dd><b>${v}</b>${d ? ` <small>${d}</small>` : ''}</dd>`).join('');
       return `<div class="worker">${head}
         <div class="tags"><span>Primary <b>${esc(taskName(w.primary))}</b></span><span>Secondary <b>${esc(taskName(w.secondary))}</b></span><span>Doing now <b>${esc(taskName(w.now))}</b></span></div>
-        <ul>${notes}</ul>
+        <dl class="wset">${notes}</dl>
         <div class="rows">${xpRows || '<p class="sub">No experience yet.</p>'}</div></div>`;
     }).join('') || '<p class="sub">This save has no worker data.</p>';
   }
