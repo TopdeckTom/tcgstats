@@ -1084,8 +1084,8 @@ function buildModel(d, meta){
     noLabel: !!w.isFillShelfWithoutLabel, boosts: w.bonusBoostedCount || 0, boosted: !!w.isBonusBoosted, itemMul: w.setPriceMultiplier || 1, cardMul: w.setCardPriceMultiplier || 1,
     xp: (w.expList || []).slice(0, 16).map(x => x || 0)}));
   return {
-    // Model version - v7: placed furniture (capacity, bills); v6: today's prices (base x change), graded values, licenses by restock slot; v5: staff; v4: day +1; v3: level and rating; v2: sets missing from the save skipped. Older remembered saves are rebuilt.
-    v: 7, file: meta.name, fileDate: meta.date, savedAt: Date.now(),
+    // Model version - v8: visits per day; v7: placed furniture (capacity, bills); v6: today's prices (base x change), graded values, licenses by restock slot; v5: staff; v4: day +1; v3: level and rating; v2: sets missing from the save skipped. Older remembered saves are rebuilt.
+    v: 8, file: meta.name, fileDate: meta.date, savedAt: Date.now(),
     // m_ShopLevel is the in-game level minus 1: show lvl + 1, but formulas (wallet) use the raw value like the game does
     player: d.m_PlayerName || 'Unnamed shop', day: day0 + 1, level: lvl + 1, xp: d.m_ShopExpPoint || 0,
     coins: d.m_CoinAmountDouble ?? d.m_CoinAmount ?? 0,
@@ -2054,7 +2054,7 @@ wireImport();
 (() => {
   let M = null;
   try { M = JSON.parse(store.get(MODEL_KEY) || 'null'); } catch (e) {}
-  if (M && M.v === 7 && M.sets) showDashboard(M, location.hash.slice(1));
+  if (M && M.v === 8 && M.sets) showDashboard(M, location.hash.slice(1));
   else showImport();
 })();
 
