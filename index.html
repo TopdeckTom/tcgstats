@@ -158,7 +158,8 @@ tr.collector td{border-top:1px dashed var(--border)}
 
 /* tooltips */
 .info{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--sunk);color:var(--ink-2);font:700 .68rem var(--sans);cursor:help;position:relative;vertical-align:2px;margin-left:4px}
-.info:hover::after,.info:focus::after{content:attr(data-tip);position:absolute;z-index:40;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:300px;white-space:normal;background:var(--ink);color:var(--ground);font:500 .78rem/1.45 var(--sans);padding:8px 10px;border-radius:8px;text-align:left;letter-spacing:0;text-transform:none}
+.infotip{position:fixed;z-index:1000;max-width:min(300px,calc(100vw - 16px));background:var(--ink);color:var(--ground);font:500 .78rem/1.45 var(--sans);padding:8px 10px;border-radius:8px;text-align:left;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.35);display:none}
+@media print{.infotip{display:none!important}}
 
 /* charts */
 .chart{position:relative}
@@ -1013,6 +1014,34 @@ function cardHTML(setId, i, opts = {}){
 }
 const slabHTML = (setId, i, grade, w = 96) => `<div class="slab${grade === 10 ? ' g10' : ''}"><div class="lbl"><span>${grade === 10 ? 'GEM MINT' : 'GRADE'}</span><b>${grade}</b></div>${cardHTML(setId, i, {w})}</div>`;
 const starRow = (n, size = 18) => Array.from({length: 5}, (_, k) => `<img src="${A(k < Math.round(n) ? 'u/star' : 'u/staroff')}" style="width:${size}px;height:${size}px" alt="">`).join('');
+
+// Info tooltips: one shared box on <body>, placed with fixed positioning so a scrolling table or the edge
+// of the screen can't cut it off (a CSS ::after tooltip gets clipped by any overflow container).
+(() => {
+  let box = null, cur = null;
+  const show = el => {
+    const tip = el.dataset.tip; if (!tip) return;
+    if (!box) { box = document.createElement('div'); box.className = 'infotip'; box.setAttribute('role', 'tooltip'); document.body.appendChild(box); }
+    cur = el; box.textContent = tip; box.style.display = 'block';
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(), pad = 8;
+    let left = r.left + r.width / 2 - b.width / 2, top = r.bottom + 8;
+    left = Math.max(pad, Math.min(left, innerWidth - b.width - pad));
+    if (top + b.height > innerHeight - pad && r.top - 8 - b.height > pad) top = r.top - 8 - b.height;   // flip above if no room below
+    box.style.left = left + 'px'; box.style.top = top + 'px';
+  };
+  let pinned = null;   // a tap or click keeps the tooltip open until the next tap elsewhere (phones fire mouseout right after a tap)
+  const hide = el => { if (box && (!el || el === cur)) { box.style.display = 'none'; cur = null; } };
+  const infoOf = e => e.target.closest && e.target.closest('.info[data-tip]');
+  document.addEventListener('mouseover', e => { const el = infoOf(e); if (el) show(el); });
+  document.addEventListener('mouseout', e => { const el = infoOf(e); if (el && el !== pinned && !el.contains(e.relatedTarget)) hide(el); });
+  document.addEventListener('focusin', e => { const el = infoOf(e); if (el) show(el); });
+  document.addEventListener('focusout', e => { const el = infoOf(e); if (el && el !== pinned) hide(el); });
+  document.addEventListener('click', e => { const el = infoOf(e);
+    if (el) { if (pinned === el && box && box.style.display === 'block') { pinned = null; hide(); } else { pinned = el; show(el); } }
+    else if (pinned) { pinned = null; hide(); } });
+  addEventListener('scroll', () => { pinned = null; hide(); }, true);
+  addEventListener('resize', () => hide());
+})();
 
 // ================= save -> model =================
 const parseJson = text => JSON.parse(text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text);
