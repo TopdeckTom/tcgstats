@@ -2067,7 +2067,7 @@ function render(S){
         + line('Bought something', '+5', '') + line('Played at a table', '+10', '')
         + (() => { // luckiest customer for this setup: bought and played, best wallet result, a 9 on the random part, no big-fee penalty
             const best = Math.min(Math.max(9 + p.rating + p.stat + p.markup + p.bigFee + p.size + p.pool + 15 + kMax, 0), 40);
-            return line('Best case for this setup', best + '%', `The chance for the luckiest customer: bought something, played at a table, a wallet that gives the best wallet score here${p.big >= 1 ? ', no fee-above-base penalty' : ''} and a 9 on the random part. The game caps the score at 40, so no setup gets above 40%.`, 'total'); })();
+            return line('Best case for this tournament', best + '%', `The chance for the luckiest customer: bought something, played at a table, a wallet that gives the best wallet score here${p.big >= 1 ? ', no fee-above-base penalty' : ''} and a 9 on the random part. The game caps the score at 40, so no setup gets above 40%.`, 'total'); })();
     };
     for (const id of ['tc-fee', 'tc-pool', 'tc-pl']) $(id).oninput = draw;
     $('tc-reset').onclick = reset;
