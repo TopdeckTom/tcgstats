@@ -1987,7 +1987,7 @@ function render(S){
     const keys = [...new Set(G.map(g => g.set + '|' + g.i))];
     $('gr-kpis').innerHTML = kpiHTML('a/Grading', 'Graded cards', n0(G.length), `${n0(G.filter(g => g.loc === 'Inventory').length)} in inventory · ${n0(G.filter(g => g.loc !== 'Inventory').length)} on display`)
       + kpiHTML('u/star', 'Gem Mint 10s', n0(dist[9]), `${n0(L.gemMintCardObtained)} Gem Mint pulled lifetime`)
-      + kpiHTML('u/cards', 'Different cards graded', n0(keys.length), `${S.gradingBatch} batch${S.gradingBatch === 1 ? '' : 'es'} out for grading <span class="info" tabindex="0" data-tip="Grading cost per card: ${GAME.grading.map(s => `${s.m_ServiceName} $${n0(s.m_CostPerCard)} (${s.m_ServiceDays} days)`).join(', ')}.">i</span>`)
+      + kpiHTML('u/cards', 'Unique graded cards', n0(new Set(G.map(g => g.set + '|' + g.i + '|' + g.grade)).size), `${n0(keys.length)} different cards <span class="info" tabindex="0" data-tip="Unique graded cards counts each card once per grade, so a card graded both 10 and 9 counts twice (the same as going grade by grade and adding up). Different cards counts it once.">i</span> · ${S.gradingBatch} batch${S.gradingBatch === 1 ? '' : 'es'} out for grading <span class="info" tabindex="0" data-tip="Grading cost per card: ${GAME.grading.map(s => `${s.m_ServiceName} $${n0(s.m_CostPerCard)} (${s.m_ServiceDays} days)`).join(', ')}.">i</span>`)
       + kpiHTML('u/cash', 'Graded market value', money(sum(G, g => g.value || 0)), `${money(sum(G, g => g.raw))} as raw cards`);
     const dmax = Math.max(1, ...dist);
     $('gr-dist').innerHTML = !G.length ? '<p class="sub">No graded cards yet.</p>' : dist.map((v, k) => [k + 1, v]).reverse().map(([g, v]) => rowBar(`<span class="grade${g === 10 ? ' g10' : ''}">${g}</span> ${g === 10 ? 'Gem Mint' : ''}`, v, dmax, '', g === 10 ? '--c3' : '--c1')).join('');
@@ -2008,7 +2008,8 @@ function render(S){
     function drawG(){
       const list = gfilt(), gr = groups(list);
       document.querySelectorAll('#g-view button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === gview));
-      $('gr-sub').textContent = `${n0(list.length)} graded cards · ${gr.length} different cards`;
+      const pairs = new Set(list.map(g => g.set + '|' + g.i + '|' + g.grade)).size;
+      $('gr-sub').textContent = `${n0(list.length)} graded cards · ${n0(pairs)} unique (card + grade) · ${n0(gr.length)} different cards`;
       $('gr-cards').hidden = gview !== 'cards'; $('gr-tablewrap').hidden = gview !== 'table';
       REDRAW['gr-cards'] = drawG; REDRAW['gr-list'] = drawG;
       if (gview === 'cards') showCells('gr-cards', gr.map(gs => `<div class="cell">${slabHTML(gs[0].set, gs[0].i, gs[0].grade, 92)}<b>${esc(cardMeta(gs[0].set, gs[0].i).name)}</b><span class="dim">#${cardMeta(gs[0].set, gs[0].i).mt} · ${esc(variant(cardMeta(gs[0].set, gs[0].i)))} · ${esc(setName(gs[0].set))}</span><span>${gradeSummary(gs)}</span></div>`), 18, 'No graded cards match.');
