@@ -2057,7 +2057,8 @@ function render(S){
       $('tc-note').textContent = `${perDay ? `Days use your average of ${n0(perDay)} visits a day. ` : ''}Each of the first four rows assumes every customer is like that row; ${vis ? 'your shop\'s mix blends them the way your customers actually behave' : 'open a save with finished days to see your shop\'s mix'}.${open ? '' : ' Every spot is filled.'}`;
       $('tc-parts').innerHTML = `<tr class="sec"><td colspan="2">Score parts</td></tr>`
         + line('Random', '0 to +9', 'A fresh random number for every customer.')
-        + line(`Your rating (${R.toFixed(2)})`, sgn(p.rating + p.stat), `From −10 at 0 stars to +5 at 5 stars, plus +5 at 4.7 or higher. Below 3.8 it's −5, and the penalties stack lower down: −15 below 3.4, −30 below 3.0, −50 below 2.5.`)
+        + line(`Your rating (${R.toFixed(2)})`, sgn(p.rating), 'Slides from −10 at 0 stars to +5 at 5 stars, rounded to a whole number (it reaches +5 at about 4.84).')
+        + line('Rating bonus or penalty', sgn(p.stat), `+5 at 4.7 or higher. Below 3.8 it's −5, and the penalties stack lower down: −15 below 3.4, −30 below 3.0, −50 below 2.5. Between 3.8 and 4.7 it's 0.`)
         + line(`Entry fee vs base fee (${money(base)})`, sgn(p.markup), `Base fee is the prize pool ÷ players. At the base fee this is 0, cheaper adds up to +10, and twice the base fee or more is −10.${fee >= 1000 && players < 32 ? ' With a fee of $1,000+ and under 32 players, the game compares against a smaller base fee (prize pool ÷ players × 1.5), so this drops.' : ''}`)
         + (p.size ? line('Fee $1,000+ with under 32 players', sgn(p.size), '32 ÷ players, as a penalty.') : '')
         + (p.bigFee ? line('Fee of $1,000 or more', sgn(p.bigFee), '−1 per $1,000 of fee, rounded, up to −10.') : '')
