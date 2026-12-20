@@ -831,7 +831,7 @@ function capacityOf(rooms, lvl, P) {
 function tourneyParts(t) {
   const {fee, value, players, rating} = t, base = value / players;
   const p = {rating: roundHalfEven(-10 + 15 * Math.min(Math.max(rating / 5, 0), 1)), stat: 0, markup: 0, bigFee: 0, size: 0, pool: 0, big: 0};
-  let n3 = 1 - fee / base;
+  let n3 = base > 0 ? 1 - fee / base : (fee > 0 ? -1 : 0);   // no prize pool: no base fee to compare (the -40 pool penalty decides it anyway)
   if (fee >= 1000 && players < 32) {
     const n7 = Math.min(Math.round(players * 1.5), 32);
     n3 = 1 - fee / (value / n7);
@@ -845,7 +845,7 @@ function tourneyParts(t) {
   if (rating < 2.5) p.stat -= 20;
   p.pool = value <= 0 ? -40 : value <= 100 ? -20 : value <= 200 ? -16 : value <= 500 ? -12 : value <= 1000 ? -8 : value <= 2000 ? -4 : 0;
   if (fee >= 1000) p.bigFee = -Math.min(Math.max(roundHalfEven(fee / 1000), 1), 10);
-  const n5 = Math.min(Math.max((fee - value / Math.min(Math.max(players, 8), 16)) / base, 0), 20);
+  const n5 = base > 0 ? Math.min(Math.max((fee - value / Math.min(Math.max(players, 8), 16)) / base, 0), 20) : 0;
   p.big = n5 * n5 * 3;            // random penalty 0 .. this (rounded down), from fees well above the base fee
   return p;
 }
@@ -2065,7 +2065,9 @@ function render(S){
         + (p.big >= 1 ? line('Fee far above base fee', `0 to −${Math.floor(p.big)}`, 'A random penalty for each customer once the fee is well above what the prize pool supports.') : '')
         + line("Fee vs customer's wallet", kMin === kMax ? sgn(kMin) : `${sgn(kMin)} to ${sgn(kMax)}`, `Compares the fee with 60% of the customer's wallet: +10 if the fee is tiny for them, −10 if it's more than they'd want to spend. With your wallet odds the most common result is ${sgn(kTop)}.`)
         + line('Bought something', '+5', '') + line('Played at a table', '+10', '')
-        + line('Best possible chance', '40%', 'The score is capped at 40 before the 0 to 99 roll.', 'total');
+        + (() => { // luckiest customer for this setup: bought and played, best wallet result, a 9 on the random part, no big-fee penalty
+            const best = Math.min(Math.max(9 + p.rating + p.stat + p.markup + p.bigFee + p.size + p.pool + 15 + kMax, 0), 40);
+            return line('Best case for this setup', best + '%', `The chance for the luckiest customer: bought something, played at a table, a wallet that gives the best wallet score here${p.big >= 1 ? ', no fee-above-base penalty' : ''} and a 9 on the random part. The game caps the score at 40, so no setup gets above 40%.`, 'total'); })();
     };
     for (const id of ['tc-fee', 'tc-pool', 'tc-pl']) $(id).oninput = draw;
     $('tc-reset').onclick = reset;
