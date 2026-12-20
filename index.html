@@ -1637,10 +1637,11 @@ function render(S){
 
   // products (needed by home attention cards too)
   const P = S.products.map(p => {
-    const stock = p.shelf + p.wh, basis = p.avg || p.wholesale;
+    // cost basis: what you paid on average, else today's restock price; items the phone can't order (bulk boxes, other games' packs) have none
+    const stock = p.shelf + p.wh, basis = p.avg || (p.licensable ? p.wholesale : 0);
     const vs = p.market && p.price ? (p.price / p.market - 1) * 100 : 0;
     return {...p, name: itemName(p.i), stock, basis, vsMarket: vs, chance: p.market && p.price ? saleChance(p.price, p.market) : -1,   // -1 = no price set
-      margin: p.price ? p.price - basis : 0, marginPct: p.price && basis ? (p.price - basis) / basis * 100 : 0};
+      margin: p.price && basis ? p.price - basis : 0, marginPct: p.price && basis ? (p.price - basis) / basis * 100 : 0};
   });
   const opCards = S.openers.flatMap(o => o.cards);
   const valOf = cards => sum(cards, c => c.n * priceOf(c.set, c.i));
@@ -1904,12 +1905,12 @@ function render(S){
     REDRAW.prod = drawProducts;
     showRows('prod', list.map(p => {
       // No pricing advice here: just your price, market, and the difference. People price their own way.
-      return `<tr><td><div class="namecell">${prodImg(p.i)}<span>${esc(p.name)}${p.hot ? ' <span class="flag hot" title="On this week\'s hidden hotlist - customers are looking for it">hotlist</span>' : ''}${p.licensable && !p.lic ? ` <span class="flag" title="License unlocks at shop level ${p.licLvl} for ${money(p.licPrice)}">no license</span>` : ''}<br><span class="dim" style="font-size:.74rem">Restock ${unit(p.wholesale)}${p.avg ? ' · paid ' + unit(p.avg) : ''} · market base ${unit(p.marketBase)}${p.xp ? ' · ' + p.xp + ' XP' : ''}</span></span></div></td>
+      return `<tr><td><div class="namecell">${prodImg(p.i)}<span>${esc(p.name)}${p.hot ? ' <span class="flag hot" title="On this week\'s hidden hotlist - customers are looking for it">hotlist</span>' : ''}${p.licensable && !p.lic ? ` <span class="flag" title="License unlocks at shop level ${p.licLvl} for ${money(p.licPrice)}">no license</span>` : ''}<br><span class="dim" style="font-size:.74rem">${p.licensable ? 'Restock ' + unit(p.wholesale) : 'not on the restock app'}${p.avg ? ' · paid ' + unit(p.avg) : ''} · market base ${unit(p.marketBase)}${p.xp ? ' · ' + p.xp + ' XP' : ''}</span></span></div></td>
         <td class="n" title="Shelves ${n0(p.shelf)} · warehouse ${n0(p.wh)}">${p.stock ? n0(p.stock) : '<span class="dim">0</span>'}</td>
         <td class="n">${p.price ? unit(p.price) : '<span class="dim">—</span>'}</td><td class="n">${unit(p.market)}</td>
         <td class="n">${p.price ? `<span class="${pcls(-p.vsMarket)}">${pct(p.vsMarket)}</span>` : '<span class="dim">no price</span>'}</td>
         <td class="n">${p.chance >= 0 ? p.chance + '%' : ''}</td>
-        <td class="n ${p.price ? pcls(p.margin) : ''}">${p.price ? (p.margin < 0 ? '−' : '+') + unit(Math.abs(p.margin)) : ''}</td>
+        <td class="n ${p.price && p.basis ? pcls(p.margin) : ''}">${p.price && p.basis ? (p.margin < 0 ? '−' : '+') + unit(Math.abs(p.margin)) : ''}</td>
         <td class="n ${p.price ? pcls(p.marginPct) : ''}">${p.price && p.basis ? pct(p.marginPct, 0) : ''}</td>
         <td>${spark(priceSeries(p.market, p.chg, p.hist))} <span class="dim" style="font-size:.74rem">${pct(p.chg, 0)} vs base</span></td></tr>`; }), 25, 9, 'No product matches.');
   }
@@ -1917,7 +1918,7 @@ function render(S){
   $('prod-scope').onclick = e => { const b = e.target.closest('button'); if (!b) return; pscope = b.dataset.v; store.set('csl-pscope2', pscope); EXPANDED.delete('prod'); drawProducts(); };
   $('prod-q').oninput = drawProducts;
   $('prod-csv').onclick = () => downloadCsv(`products_${fileTag()}.csv`, [['Item #', 'Product', 'Hotlist', 'Licensed', 'Shelf units', 'Warehouse units', 'Stock', 'Your price', 'Market', 'vs market %', 'Sale chance %', 'Restock cost', 'Avg paid', 'Margin', 'Margin %', 'Market base', 'Restock base', 'Market vs base %', 'XP per sale'],
-    ...prodFiltered().map(p => [p.i, p.name, p.hot ? 'Yes' : '', !p.licensable ? 'No license needed' : p.lic ? 'Yes' : 'No', p.shelf, p.wh, p.stock, p.price, p.market, p.price ? r2(p.vsMarket) : '', p.chance >= 0 ? p.chance : '', p.wholesale, p.avg, p.price ? r2(p.margin) : '', p.price && p.basis ? r2(p.marginPct) : '', p.marketBase, p.costBase, p.chg, p.xp || ''])]);
+    ...prodFiltered().map(p => [p.i, p.name, p.hot ? 'Yes' : '', !p.licensable ? 'No license needed' : p.lic ? 'Yes' : 'No', p.shelf, p.wh, p.stock, p.price, p.market, p.price ? r2(p.vsMarket) : '', p.chance >= 0 ? p.chance : '', p.licensable ? p.wholesale : '', p.avg, p.price && p.basis ? r2(p.margin) : '', p.price && p.basis ? r2(p.marginPct) : '', p.marketBase, p.licensable ? p.costBase : '', p.chg, p.xp || ''])]);
   VIEWSET.shop = v => { if (v.pscope) { pscope = v.pscope; EXPANDED.delete('prod'); } drawProducts(); };
   drawProducts();
   {
