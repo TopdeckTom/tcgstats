@@ -119,6 +119,7 @@ img{display:block}
 .kpi .s{font-size:.78rem;color:var(--ink-2)}
 details code{font:.78rem var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
 .ledger td{padding:5px 8px;white-space:normal}
+code{overflow-wrap:anywhere}
 .tc-in{margin:0 0 14px}.tc-in label{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--ink-2)}.tc-in input{width:9.5em}
 .tc-out{align-items:start}
 .tc-out td:first-child{white-space:normal}
@@ -420,8 +421,8 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
     <!-- Xbox console saves can't leave the console. PC Game Pass saves are the Steam save JSON gzip-compressed, in wgs\<id>\<GUID folder>\<GUID file>
          (GameData_0/1/2 are the save files; the small ones are settings). Checked on a real Game Pass save, Dec 2026. import.js unzips them. -->
     <details class="sub"><summary style="cursor:pointer;color:var(--accent-ink)">Playing on Xbox or PC Game Pass?</summary>
-      <p class="sub" style="margin-top:6px">PC Game Pass saves work too. Close the game, press <b>Windows key + R</b>, paste <code>%LOCALAPPDATA%\Packages</code> and press Enter. Open the <b>OPNEONGAMES.TCGCardShopSimulator</b> folder, then <b>SystemAppData</b>, <b>wgs</b> and the folder inside. Your saves are the biggest files in the folders there. Drop the newest one on this page.</p>
-      <p class="sub">Xbox console saves stay on the console, so they can't be opened here.</p></details>
+      <p class="sub" style="margin-top:6px">PC Game Pass works too: close the game, press <b>Windows + R</b> and enter <code>%LOCALAPPDATA%\Packages\OPNEONGAMES.TCGCardShopSimulator_19j6by82ahhzr\SystemAppData\wgs</code>. Drop the newest large file from the folders inside.</p>
+      <p class="sub">Xbox console saves can't be opened here.</p></details>
     </div>
     <div class="drop" id="drop">
       <div class="cards" id="drop-cards"></div>
