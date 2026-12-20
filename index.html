@@ -119,6 +119,11 @@ img{display:block}
 .kpi .s{font-size:.78rem;color:var(--ink-2)}
 details code{font:.78rem var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
 .ledger td{padding:5px 8px;white-space:normal}
+.tc-in{margin:0 0 14px}.tc-in label{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--ink-2)}.tc-in input{width:9.5em}
+.tc-out{align-items:start}
+.tc-out td:first-child{white-space:normal}
+.tc-out tr.mix td{border-top:2px solid var(--border)}
+@media (max-width:560px){.tc-out th,.tc-out td{padding-left:5px;padding-right:5px}}
 .skills-how{margin:-4px 0 14px;max-width:80ch}
 .ledger tr.sec td{padding-top:16px;font:700 .66rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 td.rev{white-space:normal}
@@ -388,7 +393,8 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
       <div class="menu" id="export-menu" hidden>
         <button class="btn" id="btn-export" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="export-list">Export <span aria-hidden="true">▾</span></button>
         <div class="menu-list" id="export-list" role="menu" hidden>
-          <button type="button" role="menuitem" data-export="pdf">Print / Save as PDF<small>Printer-friendly report</small></button>
+          <button type="button" role="menuitem" data-export="pdf">Print / Save as PDF<small>Printer-friendly summary</small></button>
+          <button type="button" role="menuitem" data-export="pdffull">Full report<small>Same, plus every missing card listed (long)</small></button>
           <button type="button" role="menuitem" data-export="csv">Download CSV<small>Same report as a spreadsheet (Excel, Google Sheets)</small></button>
         </div>
       </div>
@@ -632,6 +638,19 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
         <div class="panel-head"><div><h2>Tournament prizes</h2></div></div>
         <div id="tn-prizes" style="display:grid;gap:14px"></div>
       </section>
+      <section class="panel" id="tc-panel">
+        <div class="panel-head"><div><h2><img class="ico lg" data-asset="a/HostTournament" alt="">Tournament sign-up chances <span class="info" tabindex="0" data-tip="Worked out the same way as the game (Customer.EvaluateJoinTournament in the game code). Each customer is asked once, as they leave your shop. The game adds up a score from the parts below, plus a random 0 to 9, caps it at 40, and the customer signs up if a random 0 to 99 roll comes in under it. So no setup can do better than 40%. Wallet sizes use the same odds as the Customer wallets panel.">i</span></h2><p class="sub" id="tc-sub"></p></div></div>
+        <div class="filters tc-in">
+          <label>Entry fee <input type="number" id="tc-fee" min="0" step="0.01" inputmode="decimal"></label>
+          <label>Players <select id="tc-pl"></select></label>
+          <label>Prize pool <input type="number" id="tc-pool" min="0" step="0.01" inputmode="decimal"></label>
+          <button class="btn small" id="tc-reset">Use my tournament</button>
+        </div>
+        <div class="grid2 tc-out">
+          <div class="tbl"><table><thead><tr><th>Customer</th><th class="n">Chance</th><th class="n">To fill <span class="info" tabindex="0" data-tip="How many customers like this would need to leave your shop to fill the open spots.">i</span></th><th class="n">Days</th></tr></thead><tbody id="tc-res"></tbody></table><p class="sub" id="tc-note" style="margin-top:8px"></p></div>
+          <div class="tbl"><table class="ledger"><tbody id="tc-parts"></tbody></table></div>
+        </div>
+      </section>
       <section class="panel">
         <div class="panel-head"><div><h2>Graded collection <span class="info" tabindex="0" data-tip="Your price = the price you set for that card at that grade. Raw market = the ungraded card's price, for reference. The game doesn't store graded market values.">i</span></h2><p class="sub" id="gr-sub"></p></div>
           <div class="filters">
@@ -802,6 +821,57 @@ function capacityOf(rooms, lvl, P) {
   const timed = Math.floor(780 / timePer);
   return {timed, mostVisits: timed + Math.floor(max / 2) + 1, a, b, base, baseCapped: CAP_BASE + a + b > 30, decoCount, decoQty, decoCost, diy, diyItems, cards, cardValue, shown, raw, bonus, bonusR,
     toNext: bonus >= 20 ? 0 : Math.max(0, (bonusR + 0.5) - bonus), max, rush: Math.floor(max / 2) + 1, timePer, nextLvl};
+}
+// Tournament sign-up chance, step for step like Customer.EvaluateJoinTournament (Assembly-CSharp, game v1.0x).
+// The game runs this once per customer as they leave the shop: score = random 0-9 + the parts below, capped at 40,
+// and the customer signs up if a 0-99 roll is under the score. Two spots differ from the N&N Discord write-up:
+// the wallet part is fee / (wallet x 0.6) (not 0.06), and the low-rating penalties stack (each is its own if).
+function tourneyParts(t) {
+  const {fee, value, players, rating} = t, base = value / players;
+  const p = {rating: roundHalfEven(-10 + 15 * Math.min(Math.max(rating / 5, 0), 1)), stat: 0, markup: 0, bigFee: 0, size: 0, pool: 0, big: 0};
+  let n3 = 1 - fee / base;
+  if (fee >= 1000 && players < 32) {
+    const n7 = Math.min(Math.round(players * 1.5), 32);
+    n3 = 1 - fee / (value / n7);
+    p.size = -roundHalfEven(32 / players);
+  }
+  p.markup = roundHalfEven(10 * Math.min(Math.max(n3, -1), 1));
+  if (rating >= 4.7) p.stat += 5;
+  if (rating < 3.8) p.stat -= 5;
+  if (rating < 3.4) p.stat -= 10;
+  if (rating < 3.0) p.stat -= 15;
+  if (rating < 2.5) p.stat -= 20;
+  p.pool = value <= 0 ? -40 : value <= 100 ? -20 : value <= 200 ? -16 : value <= 500 ? -12 : value <= 1000 ? -8 : value <= 2000 ? -4 : 0;
+  if (fee >= 1000) p.bigFee = -Math.min(Math.max(roundHalfEven(fee / 1000), 1), 10);
+  const n5 = Math.min(Math.max((fee - value / Math.min(Math.max(players, 8), 16)) / base, 0), 20);
+  p.big = n5 * n5 * 3;            // random penalty 0 .. this (rounded down), from fees well above the base fee
+  return p;
+}
+// Chance the wallet part comes out as k (-10..10), for one wallet tier drawn evenly between lo and hi
+function walletKDist(fee, lo, hi, out, w) {
+  if (fee <= 0) { out[20] += w; return; }
+  for (let k = -10; k <= 10; k++) {
+    const a = k === -10 ? -Infinity : fee * 10 / (0.6 * (10.5 - k)), b = k === 10 ? Infinity : fee * 10 / (0.6 * (9.5 - k));
+    const len = Math.max(0, Math.min(b, hi) - Math.max(a, lo));
+    if (len > 0) out[k + 10] += w * len / (hi - lo);
+  }
+}
+function tourneyChance(t, act) {
+  const p = tourneyParts(t), fixed = p.rating + p.stat + p.markup + p.bigFee + p.size + p.pool + act;
+  // wallet: 95% Regular 20..cap, 4.7% Rich 40..2x, 0.3% Very rich 300..4x; collectors add 50k-1M to the cap first
+  const K = new Array(21).fill(0), q = 1 / t.odds, tiers = [[0.95, 20, 1], [0.047, 40, 2], [0.003, 300, 4]];
+  for (const [pt, lo, m] of tiers) {
+    walletKDist(t.fee, lo, m * t.cap, K, pt * (1 - q));
+    for (let i = 0; i < 40; i++) walletKDist(t.fee, lo, m * (t.cap + 50000 + (i + 0.5) * 950000 / 40), K, pt * q / 40);
+  }
+  const J = [];                     // big-fee penalty: floor of an even draw from 0 to p.big
+  if (p.big <= 0) J.push([0, 1]); else for (let j = 0; j <= Math.floor(p.big); j++) J.push([j, (Math.min(j + 1, p.big) - j) / p.big]);
+  let chance = 0;
+  for (let r = 0; r < 10; r++) for (let k = 0; k < 21; k++) if (K[k]) for (const [j, pj] of J) {
+    const s = Math.min(r + fixed + (k - 10) - j, 40);
+    if (s > 0) chance += 0.1 * K[k] * pj * s / 100;
+  }
+  return {chance, parts: p, wallet: K};
 }
 function idxFromCardData(c){
   if (!c) return null;   // empty card slot (a new shop's displays hold nulls)
@@ -1321,7 +1391,7 @@ const fact = (k, v, fmt = 'n0', note = '') => ({k, v, fmt, note});
 const tbl = (cols, rows, opts = {}) => ({cols, rows, ...opts});   // cols: [[heading, format], ...]
 
 function reportData(X){
-  const {S, SETS_IN, CARDS, P, priceOf, opCards, valOf, unitsOf, collValue, collCopies, avg, avgRev, lifeNet, rev, cost, net} = X;
+  const {opts = {}, S, SETS_IN, CARDS, P, priceOf, opCards, valOf, unitsOf, collValue, collCopies, avg, avgRev, lifeNet, rev, cost, net} = X;
   const L = S.lifetime, sections = [];
 
   // shop summary (same numbers as the Home tab)
@@ -1352,9 +1422,20 @@ function reportData(X){
   // missing cards (all sets, same list as Collection → Missing with "all sets" ticked)
   const setOrder = id => SETS.findIndex(s => s.id === id);   // same order as the set tiles
   const miss = CARDS.filter(c => !c.n && SET_DEF[c.set].kind !== 'other').sort((a, b) => setOrder(a.set) - setOrder(b.set) || a.i - b.i);
-  sections.push({title: `Missing cards (${n0(miss.length)})`, note: miss.length ? `About ${money(sum(miss, c => c.price))} to buy them all at market value.` : '',
+  const missNote = miss.length ? `About ${money(sum(miss, c => c.price))} to buy them all at market value.` : '';
+  if (opts.full) sections.push({title: `Missing cards (${n0(miss.length)})`, note: missNote,
     table: tbl([['Set', 'text'], ['Card', 'text'], ['Version', 'text'], ['Market', 'unit'], ['Status', 'text']],
       miss.map(c => [setName(c.set), c.name, variant(c), c.price, c.ever ? 'Owned before' : 'Never pulled']))});
+  else {
+    // the full list can run to dozens of pages, so the default report sums it up; "Full report" and the CSV keep every card
+    const bySet = [...new Set(miss.map(c => c.set))].map(id => { const m = miss.filter(c => c.set === id);
+      return [setName(id), m.length, m.filter(c => !c.ever).length, sum(m, c => c.price)]; });
+    sections.push({title: `Missing cards (${n0(miss.length)})`, note: missNote + (miss.length ? ' The full list is in the CSV and the full report.' : ''),
+      table: tbl([['Set', 'text'], ['Missing', 'n0'], ['Never pulled', 'n0'], ['Cost to complete', 'money']], bySet)});
+    if (miss.length) sections.push({title: 'Most valuable missing cards', note: 'Top 25 by market price.',
+      table: tbl([['Card', 'text'], ['Set', 'text'], ['Version', 'text'], ['Market', 'unit'], ['Status', 'text']],
+        [...miss].sort((a, b) => b.price - a.price).slice(0, 25).map(c => [c.name, setName(c.set), variant(c), c.price, c.ever ? 'Owned before' : 'Never pulled']))});
+  }
 
   // pack openers & where your cards are (same as the Openers & stock tab)
   const op = S.openers;
@@ -1445,15 +1526,16 @@ function reportCSV(D){
 // 4) Wiring: the Export menu, plus Ctrl+P
 // ---------------------------------------------------------------------------------------------
 // Fill #report from the open save. Returns false when no save is open.
-function fillReport(){
+function fillReport(o){
   if (!REPORT) return false;
-  $('report').innerHTML = reportHTML(REPORT());
+  $('report').innerHTML = reportHTML(REPORT(o && o.full ? o : {}));
   return true;
 }
 
 const EXPORTS = {
   pdf: () => { if (fillReport()) window.print(); },
-  csv: () => { if (REPORT) downloadCsv(`tcgstats_report_${fileTag()}.csv`, reportCSV(REPORT())); },
+  pdffull: () => { printFull = true; if (fillReport({full: true})) window.print(); },
+  csv: () => { if (REPORT) downloadCsv(`tcgstats_report_${fileTag()}.csv`, reportCSV(REPORT({full: true}))); },
 };
 
 // Export button opens a small menu; choosing an item, clicking elsewhere or pressing Esc closes it.
@@ -1467,7 +1549,10 @@ const EXPORTS = {
 }
 
 // Ctrl+P or the browser menu: build the printable page first so it matches the open save.
-addEventListener('beforeprint', fillReport);
+// (the Full report choice sets printFull so this rebuild keeps the long version; it resets after printing)
+let printFull = false;
+addEventListener('beforeprint', () => fillReport({full: printFull}));
+addEventListener('afterprint', () => { printFull = false; });
 
 // ================= dashboard =================
 let CUR = null;
@@ -1912,6 +1997,51 @@ function render(S){
         : `<div class="cell">${x.grade ? slabHTML(x.set, x.i, x.grade, 70) : cardHTML(x.set, x.i, {w: 70})}<span class="dim">${esc(cardMeta(x.set, x.i).name)}<br>${esc(setName(x.set))}</span></div>`).join('')}</div></div>`).join('') || '<p class="sub">No prizes set.</p>';
   }
 
+  // ---------- tournament sign-up chances ----------
+  {
+    const T = S.tournament, Wl = S.wallet, R = S.rating || 0;
+    const h = (S.history || []).filter(r => r.customerVisited > 0), perDay = h.length ? sum(h, r => r.customerVisited) / h.length : 0;
+    $('tc-pl').innerHTML = [8, 12, 16, 20, 24, 28, 32].map(n => `<option value="${n}">${n}</option>`).join('');
+    const reset = () => { $('tc-fee').value = T.fee || 0; $('tc-pool').value = Math.round((T.value || 0) * 100) / 100; $('tc-pl').value = [8, 12, 16, 20, 24, 28, 32].includes(T.maxPlayers) ? T.maxPlayers : 16; draw(); };
+    const sgn = v => v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0';
+    const line = (l, v, tip, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${l}${tip ? ` <span class="info" tabindex="0" data-tip="${esc(tip)}">i</span>` : ''}</td><td class="n">${v}</td></tr>`;
+    const draw = () => {
+      const fee = Math.max(0, +$('tc-fee').value || 0), value = Math.max(0, +$('tc-pool').value || 0), players = +$('tc-pl').value || 16;
+      const t = {fee, value, players, rating: R, cap: Wl.base, odds: Wl.bonusOdds};
+      const mine = T.hosting && players === T.maxPlayers && Math.abs(fee - T.fee) < 0.005 && Math.abs(value - T.value) < 0.01;
+      const open = mine ? Math.max(0, T.maxPlayers - T.signed) : players;
+      $('tc-sub').textContent = mine ? `Your tournament: ${n0(T.signed)} of ${n0(T.maxPlayers)} signed up, ${n0(open)} spots left` : T.hosting ? `What if - change any box, or go back to your tournament` : `No tournament right now - try a setup (starts from your last one)`;
+      const cases = [['Just browsed', 0], ['Bought something', 5], ['Played at a table', 10], ['Bought and played', 15]];
+      const ch = cases.map(([, a]) => tourneyChance(t, a).chance);
+      const row = (l, c, cls = '') => { const need = c > 0 ? open / c : Infinity;
+        const pct = c >= 0.1 ? (c * 100).toFixed(0) : c >= 0.001 ? (c * 100).toFixed(1) : c > 0 ? '<0.1' : '0';
+        return `<tr${cls}><td>${l}</td><td class="n"><b>${pct}%</b></td><td class="n">${!open ? '—' : isFinite(need) ? n0(need) : 'never'}</td><td class="n">${!open ? '—' : isFinite(need) && perDay ? (need / perDay < 1 ? 'under 1' : n0(need / perDay)) : '—'}</td></tr>`; };
+      // Your shop's own mix, from the daily reports: share of visitors who checked out and who played at a table
+      // (treated as independent; the save doesn't say how much the two overlap).
+      const vis = sum(h, r => r.customerVisited), b = vis ? Math.min(sum(h, r => r.checkoutCount || 0) / vis, 1) : 0, pl = vis ? Math.min(sum(h, r => r.customerPlayed || 0) / vis, 1) : 0;
+      const mixC = (1 - b) * (1 - pl) * ch[0] + b * (1 - pl) * ch[1] + (1 - b) * pl * ch[2] + b * pl * ch[3];
+      $('tc-res').innerHTML = cases.map(([l], i) => row(l, ch[i])).join('')
+        + (vis ? row(`<b>Your shop's mix</b> <span class="info" tabindex="0" data-tip="${esc(`From your last ${h.length} daily reports: ${Math.round(b * 100)}% of visitors checked out and ${Math.round(pl * 100)}% played at a table. This mixes the four rows above in those shares (assuming buying and playing don't depend on each other), so it's the best guess for how long your tournament takes to fill.`)}">i</span>`, mixC, ' class="mix"') : '');
+      const p = tourneyParts(t), base = players ? value / players : 0, K = tourneyChance(t, 0).wallet;
+      const kMin = K.findIndex(x => x > 1e-9) - 10, kMax = 10 - [...K].reverse().findIndex(x => x > 1e-9), kTop = K.indexOf(Math.max(...K)) - 10;
+      $('tc-note').textContent = `${perDay ? `Days use your average of ${n0(perDay)} visits a day. ` : ''}Each of the first four rows assumes every customer is like that row; ${vis ? 'your shop\'s mix blends them the way your customers actually behave' : 'open a save with finished days to see your shop\'s mix'}.${open ? '' : ' Every spot is filled.'}`;
+      $('tc-parts').innerHTML = `<tr class="sec"><td colspan="2">Score parts</td></tr>`
+        + line('Random', '0 to +9', 'A fresh random number for every customer.')
+        + line(`Your rating (${R.toFixed(2)})`, sgn(p.rating + p.stat), `From −10 at 0 stars to +5 at 5 stars, plus +5 at 4.7 or higher. Below 3.8 it's −5, and the penalties stack lower down: −15 below 3.4, −30 below 3.0, −50 below 2.5.`)
+        + line(`Entry fee vs base fee (${money(base)})`, sgn(p.markup), `Base fee is the prize pool ÷ players. At the base fee this is 0, cheaper adds up to +10, and twice the base fee or more is −10.${fee >= 1000 && players < 32 ? ' With a fee of $1,000+ and under 32 players, the game compares against a smaller base fee (prize pool ÷ players × 1.5), so this drops.' : ''}`)
+        + (p.size ? line('Fee $1,000+ with under 32 players', sgn(p.size), '32 ÷ players, as a penalty.') : '')
+        + (p.bigFee ? line('Fee of $1,000 or more', sgn(p.bigFee), '−1 per $1,000 of fee, rounded, up to −10.') : '')
+        + (p.pool ? line('Small prize pool', sgn(p.pool), 'Prize pools of $2,000 or less get a penalty, up to −40 for no prizes.') : '')
+        + (p.big >= 1 ? line('Fee far above base fee', `0 to −${Math.floor(p.big)}`, 'A random penalty for each customer once the fee is well above what the prize pool supports.') : '')
+        + line("Fee vs customer's wallet", kMin === kMax ? sgn(kMin) : `${sgn(kMin)} to ${sgn(kMax)}`, `Compares the fee with 60% of the customer's wallet: +10 if the fee is tiny for them, −10 if it's more than they'd want to spend. With your wallet odds the most common result is ${sgn(kTop)}.`)
+        + line('Bought something', '+5', '') + line('Played at a table', '+10', '')
+        + line('Best possible chance', '40%', 'The score is capped at 40 before the 0 to 99 roll.', 'total');
+    };
+    for (const id of ['tc-fee', 'tc-pool', 'tc-pl']) $(id).oninput = draw;
+    $('tc-reset').onclick = reset;
+    reset();
+  }
+
   // ---------- staff ----------
   {
     // No worker records in the save (very early game): list everyone as not hired yet
@@ -2012,7 +2142,7 @@ function render(S){
 
   // ---------- printable report (report.js) ----------
   // Same derived numbers as the tabs above, so the printout always matches the screen.
-  REPORT = () => reportData({S, SETS_IN, CARDS, P, priceOf, opCards, valOf, unitsOf, collValue, collCopies, avg, avgRev, lifeNet, rev, cost, net});
+  REPORT = (o = {}) => reportData({opts: o, S, SETS_IN, CARDS, P, priceOf, opCards, valOf, unitsOf, collValue, collCopies, avg, avgRev, lifeNet, rev, cost, net});
 }
 
 // jump to a tab with an optional view state (used by the Home attention cards)
