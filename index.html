@@ -658,6 +658,7 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
           <div class="filters">
             <select id="g-grade" aria-label="Grade"><option value="">All grades</option></select>
             <select id="g-set" aria-label="Set"><option value="">All sets</option></select>
+            <select id="g-sort" aria-label="Sort"><option value="grade">Sort: best grade</option><option value="num">Sort: card number</option><option value="value">Sort: graded value</option></select>
             <div class="seg" id="g-view"><button data-v="cards">Cards</button><button data-v="table">Table</button></div>
             <button class="btn small" id="gr-csv">Export CSV</button>
           </div></div>
@@ -1995,8 +1996,14 @@ function render(S){
     let gview = store.get('csl-gview') || 'cards';
     const gfilt = () => { const gg = $('g-grade').value, gs = $('g-set').value; return G.filter(g => (!gg || g.grade === +gg) && (!gs || g.set === gs)); };
     const gradeTag = g => `<span class="grade${g === 10 ? ' g10' : ''}">${g}</span>`;
+    // sort: best grade (default), card number (set order, then binder order: monster # then version), or total graded value
+    const setOrd = Object.fromEntries(SETS_IN.map((s, k) => [s.id, k]));
+    const SORTS = {grade: (a, b) => b[0].grade - a[0].grade || b.length - a.length || b[0].raw - a[0].raw,
+      num: (a, b) => (setOrd[a[0].set] ?? 99) - (setOrd[b[0].set] ?? 99) || a[0].i - b[0].i,
+      value: (a, b) => sum(b, g => g.value || 0) - sum(a, g => g.value || 0)};
     const groups = list => { const by = new Map(); for (const g of list) { const k = g.set + '|' + g.i; if (!by.has(k)) by.set(k, []); by.get(k).push(g); }
-      return [...by.values()].map(gs => gs.sort((a, b) => b.grade - a.grade)).sort((a, b) => b[0].grade - a[0].grade || b.length - a.length || b[0].raw - a[0].raw); };
+      return [...by.values()].map(gs => gs.sort((a, b) => b.grade - a.grade)).sort(SORTS[$('g-sort').value] || SORTS.grade); };
+    $('g-sort').value = store.get('csl-gsort') || 'grade';
     const gradeSummary = gs => [...new Set(gs.map(x => x.grade))].map(gr => { const c = gs.filter(x => x.grade === gr).length; return gradeTag(gr) + (c > 1 ? `<span class="gx">×${c}</span>` : '<span class="gx"></span>'); }).join('');
     function drawG(){
       const list = gfilt(), gr = groups(list);
@@ -2004,12 +2011,13 @@ function render(S){
       $('gr-sub').textContent = `${n0(list.length)} graded cards · ${gr.length} different cards`;
       $('gr-cards').hidden = gview !== 'cards'; $('gr-tablewrap').hidden = gview !== 'table';
       REDRAW['gr-cards'] = drawG; REDRAW['gr-list'] = drawG;
-      if (gview === 'cards') showCells('gr-cards', gr.map(gs => `<div class="cell">${slabHTML(gs[0].set, gs[0].i, gs[0].grade, 92)}<b>${esc(cardMeta(gs[0].set, gs[0].i).name)}</b><span class="dim">${esc(variant(cardMeta(gs[0].set, gs[0].i)))} · ${esc(setName(gs[0].set))}</span><span>${gradeSummary(gs)}</span></div>`), 18, 'No graded cards match.');
-      else showRows('gr-list', gr.map(gs => `<tr><td>${label(card(gs[0].set, gs[0].i) || {set: gs[0].set, i: gs[0].i})}</td><td class="wr">${gradeSummary(gs)}</td><td class="n">${unit(gs[0].raw)}</td><td class="n"><b>${money(sum(gs, g => g.value || 0))}</b>${gs.length > 1 ? `<br><span class="dim" style="font-size:.74rem">${gs.length} copies</span>` : ''}</td><td class="n">${gs[0].p10 ? unit(gs[0].p10) : '<span class="dim">—</span>'}</td></tr>`), 25, 5, 'No graded cards match.');
+      if (gview === 'cards') showCells('gr-cards', gr.map(gs => `<div class="cell">${slabHTML(gs[0].set, gs[0].i, gs[0].grade, 92)}<b>${esc(cardMeta(gs[0].set, gs[0].i).name)}</b><span class="dim">#${cardMeta(gs[0].set, gs[0].i).mt} · ${esc(variant(cardMeta(gs[0].set, gs[0].i)))} · ${esc(setName(gs[0].set))}</span><span>${gradeSummary(gs)}</span></div>`), 18, 'No graded cards match.');
+      else showRows('gr-list', gr.map(gs => `<tr><td>${label(card(gs[0].set, gs[0].i) || {set: gs[0].set, i: gs[0].i}).replace('<span class="tag">', `<span class="tag">#${cardMeta(gs[0].set, gs[0].i).mt} · `)}</td><td class="wr">${gradeSummary(gs)}</td><td class="n">${unit(gs[0].raw)}</td><td class="n"><b>${money(sum(gs, g => g.value || 0))}</b>${gs.length > 1 ? `<br><span class="dim" style="font-size:.74rem">${gs.length} copies</span>` : ''}</td><td class="n">${gs[0].p10 ? unit(gs[0].p10) : '<span class="dim">—</span>'}</td></tr>`), 25, 5, 'No graded cards match.');
     }
     ['g-grade', 'g-set'].forEach(id => $(id).oninput = drawG);
+    $('g-sort').oninput = () => { store.set('csl-gsort', $('g-sort').value); drawG(); };
     $('g-view').onclick = e => { const b = e.target.closest('button'); if (!b) return; gview = b.dataset.v; store.set('csl-gview', gview); drawG(); };
-    $('gr-csv').onclick = () => downloadCsv(`graded_${fileTag()}.csv`, [['Set', 'Card', 'Grade', 'Where', 'Cert #', 'Raw market', 'Graded market value', 'Your price for this grade'], ...gfilt().map(g => [setName(g.set), g.label, g.grade, g.loc, g.cert, g.raw, g.value || '', g.mine || ''])]);
+    $('gr-csv').onclick = () => downloadCsv(`graded_${fileTag()}.csv`, [['Set', '#', 'Card', 'Grade', 'Where', 'Cert #', 'Raw market', 'Graded market value', 'Your price for this grade'], ...groups(gfilt()).flat().map(g => [setName(g.set), cardMeta(g.set, g.i).mt, g.label, g.grade, g.loc, g.cert, g.raw, g.value || '', g.mine || ''])]);
     drawG();
     const T = S.tournament, maxFees = T.fee * T.maxPlayers;
     $('tn-sub').textContent = T.hosting ? (T.isDay ? 'Tournament day is running' : 'Tournament scheduled') : 'No tournament set up';
