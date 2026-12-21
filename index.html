@@ -391,7 +391,17 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
 #dsp-map .door .jamb{stroke:var(--accent);stroke-width:.06;stroke-dasharray:.12 .08}
 #dsp-map .grid{stroke:var(--border);stroke-width:.02}
 #dsp-map .furn{fill:var(--ink-2);fill-opacity:.24;stroke:var(--ink-2);stroke-opacity:.35;stroke-width:.03}
-#dsp-map .furn.deco{fill-opacity:.08;stroke-opacity:.15}
+#dsp-map .furn{cursor:pointer;outline:none}
+#dsp-map .furn.deco{fill:var(--c4);stroke:var(--c4);fill-opacity:.16;stroke-opacity:.4}
+#dsp-map.helps .furn:not(.helps){fill-opacity:.1;stroke-opacity:.18}
+#dsp-map.helps .furn.helps:not(.deco){fill:var(--gold);stroke:var(--gold);fill-opacity:.42;stroke-opacity:.9}
+#dsp-map.helps .furn.deco{fill-opacity:.45;stroke-opacity:.9}
+#dsp-map .furn:hover,#dsp-map .furn:focus-visible,#dsp-map .furn.sel{stroke:var(--ink);stroke-opacity:1;stroke-width:.08}
+#dsp-map.helps .mapd-body.nohelp{opacity:.3}
+#dsp-map.helps .mapd-body.helps .body{stroke:var(--gold);stroke-width:.08;stroke-opacity:1}
+#dsp-map.helps .mapd.nohelp .num{opacity:.45}
+#dsp-map .mapd.sel .num circle,#dsp-map .mapd.sel .num rect{fill:var(--accent);stroke-width:.06}
+#dsp-map.no-furn .furn:not(.deco),#dsp-map.no-deco .furn.deco,#dsp-map.no-disp .mapd,#dsp-map.no-disp .mapd-body{display:none}
 #dsp-map .mapd{cursor:pointer;outline:none}
 #dsp-map .mapd .hit{fill:transparent;stroke:none}
 #dsp-map .body{stroke:#000;stroke-width:.03;stroke-opacity:.5}
@@ -408,6 +418,13 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
 .map-pop .mp-x{margin-left:auto;background:none;border:0;color:var(--ink-2);font-size:1.1rem;cursor:pointer;padding:0 4px}
 .map-pop .mp-row{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px;color:var(--ink);font:500 .82rem var(--sans);cursor:pointer}
 .map-pop .mp-row:hover,.map-pop .mp-row:focus-visible{background:var(--sunk);outline:none}
+.map-pop .mp-h>span{flex:1;min-width:0}
+.map-pop .mp-kv{display:flex;justify-content:space-between;gap:16px;padding:3px 6px;font-size:.82rem}
+.map-pop .mp-kv b{font-variant-numeric:tabular-nums}
+.map-pop .mp-note{margin:6px 6px 2px;font-size:.76rem;line-height:1.35;color:var(--ink-2)}
+.map-pop .mp-go{margin-top:4px;color:var(--accent-ink);font-weight:700}
+button.dnum{cursor:pointer}
+button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:none}
 .map-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.8rem;color:var(--ink-2)}
 .map-key span{display:inline-flex;align-items:center;gap:6px}
 .map-key i{width:16px;height:10px;border-radius:2px;display:inline-block}
@@ -525,6 +542,7 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
       <button role="tab" data-tab="shop"><img class="ico" data-asset="a/PriceCheck" alt="">Pricing</button>
       <button role="tab" data-tab="stock"><img class="ico" data-asset="a/Restock" alt="">Openers &amp; stock</button>
       <button role="tab" data-tab="graded"><img class="ico" data-asset="a/Grading" alt="">Graded</button>
+      <button role="tab" data-tab="store"><img class="ico" data-asset="a/ExpandShop" alt="">Shop</button>
       <button role="tab" data-tab="displays"><img class="ico" data-asset="a/Furniture" alt="">Displays</button>
       <button role="tab" data-tab="tourney"><img class="ico" data-asset="a/HostTournament" alt="">Tournament</button>
       <button role="tab" data-tab="staff"><img class="ico" data-asset="a/Hiring" alt="">Staff</button>
@@ -550,10 +568,6 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
         </section>
       </div>
       <div class="grid2">
-        <section class="panel">
-          <div class="panel-head"><div><h2><img class="ico lg" data-asset="a/BuyDecoration" alt="">Store capacity <span class="info" tabindex="0" id="cap-tip" data-tip="">i</span></h2><p class="sub"><b class="big" id="cap-big"></b> <span id="cap-sub"></span></p></div></div>
-          <div class="tbl"><table class="ledger"><tbody id="cap"></tbody></table></div>
-        </section>
         <section class="panel">
           <div class="panel-head"><div><h2><img class="ico lg" data-asset="a/RentBill" alt="">Tonight's bills <span class="info" tabindex="0" data-tip="What the game will add to your Rent, Electric and Employee bills at the start of the next day, worked out the same way as the game (RentBillScreen in the game code). Electric depends on how long the lights are on, so it keeps growing until you turn them off.">i</span></h2><p class="sub"><b class="big" id="bill-big"></b> <span id="bill-sub"></span></p></div></div>
           <div class="tbl"><table class="ledger"><tbody id="bill"></tbody></table></div>
@@ -652,15 +666,11 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
             <th>30-day market</th>
           </tr></thead><tbody id="prod"></tbody></table></div>
       </section>
-      <div class="grid3">
+      <div class="grid2">
         <section class="panel">
           <div class="panel-head"><div><h2>Customers</h2><p class="sub" id="rev-sub"></p></div></div>
           <div style="display:flex;align-items:center;gap:10px"><span id="rating" style="font:700 2.4rem/1 var(--sans)"></span><span id="ratestars" style="display:flex;gap:2px"></span></div>
           <div class="rows" id="stars"></div>
-        </section>
-        <section class="panel">
-          <div class="panel-head"><div><h2>Customer wallets <span class="info" tabindex="0" id="wal-tip" data-tip="">i</span></h2><p class="sub" id="wal-sub"></p></div></div>
-          <div class="tbl"><table><thead><tr><th>Customer</th><th class="n">Chance</th><th class="n">Wallet range</th></tr></thead><tbody id="wallet"></tbody></table></div>
         </section>
         <section class="panel">
           <div class="panel-head"><div><h2>Recent reviews</h2><p class="sub">Newest first</p></div></div>
@@ -717,6 +727,27 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
       </section>
     </div>
 
+    <!-- shop: the whole shop from above (furniture, decorations, displays), what each piece adds to store capacity, and customer wallets -->
+    <div class="page" data-page="store">
+      <section class="panel" id="map-panel">
+        <div class="panel-head"><div><h2>Shop map <span class="info" tabindex="0" data-tip="Seen from above, from the positions in your save, with everything drawn at its real size from the game's models. Walls are your unlocked expansions. Tap anything to see what it adds to your store capacity. Show what helps colors the pieces that add to it: gold for furniture and card displays, teal for decorations. Card displays and card tables are numbered the same as on the Displays tab. Thin wall pieces (wall cases, posters) are drawn thicker so they show, and the darker edge of a wall case is the side the cards face.">i</span></h2><p class="sub" id="map-sub"></p></div>
+          <div class="filters"><div class="seg" id="map-layers" aria-label="Show on the map"><button data-v="furn">Furniture</button><button data-v="deco">Decorations</button><button data-v="disp">Displays</button></div>
+            <div class="seg"><button id="map-helps">Show what helps</button></div></div></div>
+        <div class="map-wrap" id="map-wrap"><div class="map-pop" id="map-pop" hidden></div><svg id="dsp-map" role="img" aria-label="Top-down map of your shop"></svg></div>
+        <div class="map-key" id="map-key"></div>
+      </section>
+      <div class="grid2">
+        <section class="panel">
+          <div class="panel-head"><div><h2><img class="ico lg" data-asset="a/BuyDecoration" alt="">Store capacity <span class="info" tabindex="0" id="cap-tip" data-tip="">i</span></h2><p class="sub"><b class="big" id="cap-big"></b> <span id="cap-sub"></span></p></div></div>
+          <div class="tbl"><table class="ledger"><tbody id="cap"></tbody></table></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Customer wallets <span class="info" tabindex="0" id="wal-tip" data-tip="">i</span></h2><p class="sub" id="wal-sub"></p></div></div>
+          <div class="tbl"><table><thead><tr><th>Customer</th><th class="n">Chance</th><th class="n">Wallet range</th></tr></thead><tbody id="wallet"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+
     <!-- card displays: each display drawn in its in-game layout (slot positions read from the game's prefabs) -->
     <div class="page" data-page="displays">
       <div class="filters dsp-top"><div class="seg" id="dsp-scope" aria-label="Which furniture"><button data-v="all">All</button><button data-v="display">Display only</button><button data-v="sale">For sale only</button></div>
@@ -734,11 +765,6 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
             <select id="mis-grade" aria-label="Grade"></select>
           </div></div>
         <div class="cardrow" id="mis-cards"></div>
-      </section>
-      <section class="panel" id="map-panel">
-        <div class="panel-head"><div><h2>Shop map <span class="tag">preview</span> <span class="info" tabindex="0" data-tip="Seen from above, from the positions in your save. Walls are your unlocked expansions. Everything is drawn at its real size from the game's models. Card displays and card tables are numbered; tap one to jump to it below. Other furniture is grey and decorations are fainter. The darker edge of a wall display is the side the cards face.">i</span></h2><p class="sub" id="map-sub"></p></div></div>
-        <div class="map-wrap" id="map-wrap"><div class="map-pop" id="map-pop" hidden></div><svg id="dsp-map" role="img" aria-label="Top-down map of your shop"></svg></div>
-        <div class="map-key" id="map-key"></div>
       </section>
       <section class="panel">
         <div class="panel-head"><div><h2>Your displays <span class="info" tabindex="0" data-tip="Laid out the way each display holds its cards in the game. Tap a card for its details. Card tables show both sides, each read from its own side.">i</span></h2><p class="sub" id="dsp-sub"></p></div>
@@ -912,11 +938,11 @@ function capacityOf(rooms, lvl, P) {
   const diy = Object.entries(diyItems).reduce((t, [k, n]) => t + bonusOf(k) * n, 0);
   // The game keeps one running card total across all displays and never resets it per display, so each
   // display is credited with the cards on every display before it in the list too (looks like a game bug).
-  let run = 0, cards = 0, shown = 0, cardValue = 0;
-  for (const s of P.cardShelves) {
-    if (!NOT_FOR_SALE.has(s.type) || !bonusOf(s.type)) continue;
-    run += s.value; cardValue += s.value; shown++; cards += run / 50000 * bonusOf(s.type);
-  }
+  let run = 0, cards = 0, shown = 0, cardValue = 0; const cardsPer = [];   // cardsPer[i] = what display i (save order) adds, for the Shop map
+  P.cardShelves.forEach((s, i) => {
+    if (!NOT_FOR_SALE.has(s.type) || !bonusOf(s.type)) return;
+    run += s.value; cardValue += s.value; shown++; const c = run / 50000 * bonusOf(s.type); cards += c; cardsPer[i] = c;
+  });
   const raw = decoQty + decoCost + diy + cards, bonus = Math.min(raw, 20), bonusR = roundHalfEven(bonus);
   const max = base + bonusR;
   const timePer = Math.min(Math.max(8 - rooms * 0.05 - lvl * 0.05, 4), 10);
@@ -925,7 +951,7 @@ function capacityOf(rooms, lvl, P) {
   // Visits a day: a work day (8 AM - 9 PM) is 780 real seconds, one new customer per timer tick, skipped while the shop is full
   // (CustomerManager.Update / CustomerEnterShop; LightManager runs 1 game minute per real second).
   const timed = Math.floor(780 / timePer);
-  return {timed, mostVisits: timed + Math.floor(max / 2) + 1, a, b, base, baseCapped: CAP_BASE + a + b > 30, decoCount, decoQty, decoCost, diy, diyItems, cards, cardValue, shown, raw, bonus, bonusR,
+  return {timed, mostVisits: timed + Math.floor(max / 2) + 1, a, b, base, baseCapped: CAP_BASE + a + b > 30, decoCount, decoQty, decoCost, diy, diyItems, cards, cardsPer, cardValue, shown, raw, bonus, bonusR,
     toNext: bonus >= 20 ? 0 : Math.max(0, (bonusR + 0.5) - bonus), max, rush: Math.floor(max / 2) + 1, timePer, nextLvl};
 }
 // Tournament sign-up chance, step for step like Customer.EvaluateJoinTournament (Assembly-CSharp, game v1.0x).
@@ -1300,7 +1326,7 @@ function buildModel(d, meta){
     xp: (w.expList || []).slice(0, 16).map(x => x || 0)}));
   return {
     // Model version - v9: XP for all 138 items; v8: visits per day; v7: placed furniture (capacity, bills); v6: today's prices (base x change), graded values, licenses by restock slot; v5: staff; v4: day +1; v3: level and rating; v2: sets missing from the save skipped. Older remembered saves are rebuilt.
-    v: 12, file: meta.name, fileDate: meta.date, savedAt: Date.now(),
+    v: 13, file: meta.name, fileDate: meta.date, savedAt: Date.now(),
     // m_ShopLevel is the in-game level minus 1: show lvl + 1, but formulas (wallet) use the raw value like the game does
     player: d.m_PlayerName || 'Unnamed shop', day: day0 + 1, level: lvl + 1, xp: d.m_ShopExpPoint || 0,
     coins: d.m_CoinAmountDouble ?? d.m_CoinAmount ?? 0,
@@ -1784,6 +1810,7 @@ function render(S){
     const T = S.tournament, achLeft = GAME.ach.length - sum(S.ach.slice(0, GAME.ach.length));
     const items = [
       {go: () => goTo('cards', {cview: 'missing'}), icon: 'u/cards', ok: !missing.length, t: missing.length ? `${missing.length} cards missing` : 'Every card collected', s: missing.length ? `${money(sum(missing, c => c.price))} to buy them all at market value` : 'Across all opened sets'},
+      S.capacity && {go: () => goTo('store'), icon: 'a/ExpandShop', t: `Store capacity ${S.capacity.max}`, s: `${S.capacity.rush} walk in at opening · see what adds to it on the Shop tab`},
       T.hosting && {go: () => goTo('tourney'), icon: 'a/HostTournament', t: `Tournament: ${T.signed} / ${T.maxPlayers} signed up`, s: `${money(T.fee)} entry · ${money(T.value)} prize pool`},
       {go: () => goTo('records'), icon: 'u/ranking', ok: !achLeft, t: achLeft ? `${achLeft} achievement${achLeft > 1 ? 's' : ''} left` : 'All achievements done', s: `${GAME.ach.length - achLeft} of ${GAME.ach.length} unlocked`},
       // openers card last: only shown when openers are holding cards
@@ -2165,7 +2192,7 @@ function render(S){
     const gval = new Map(S.graded.filter(g => g.loc !== 'Inventory').map(g => [g.cert, g.value || 0]));
     const slotVal = c => c.grade ? (gval.get(c.cert) || 0) : priceOf(c.set, c.i);
     const seen = {};
-    const DS = (S.displays || []).filter(d => DL[d.type]).map(d => { seen[d.type] = (seen[d.type] || 0) + 1; return {...d, k: seen[d.type]}; });
+    const DS = (S.displays || []).map((d, idx) => ({...d, idx})).filter(d => DL[d.type]).map(d => { seen[d.type] = (seen[d.type] || 0) + 1; return {...d, k: seen[d.type]}; });
     DS.forEach(d => { d.label = dname(d.type) + (seen[d.type] > 1 ? ' #' + d.k : ''); d.sale = DL[d.type].sale; d.filled = d.slots.filter(Boolean).length;
       d.value = sum(d.slots.filter(c => c && !c.unknown), slotVal); });
     DS.forEach((d, k) => { d.n = k + 1; });
@@ -2241,7 +2268,7 @@ function render(S){
         const sides = L.sides.map((sd, si) => { const cells = Array(sd.rows * sd.cols).fill('<div></div>');
           for (const [k, col, row] of sd.slots) cells[row * sd.cols + col] = slotHTML(d.slots[k] || null, k, d);
           return `${two ? `<div class="dsp-side">Side ${si + 1}</div>` : ''}<div class="dgrid" style="--cols:${sd.cols};--tw:${tw}px">${cells.join('')}</div>`; }).join('');
-        return `<div class="dsp k-${kind}${SKIN[d.type] ? ' ' + SKIN[d.type] : ''}" id="dsp-${d.n}" data-n="${d.n}"><div class="dsp-h"><span class="dnum" title="Number on the shop map">${d.n}</span><b>${esc(d.label)}</b><span class="dim">${n0(d.filled)}/${n0(d.slots.length)} filled · ${money(d.value)}${d.boxed ? ' · boxed up' : ''}${d.sale ? ' · for sale' : ''}</span></div><div class="dbody">${sides}</div></div>`;
+        return `<div class="dsp k-${kind}${SKIN[d.type] ? ' ' + SKIN[d.type] : ''}" id="dsp-${d.n}" data-n="${d.n}"><div class="dsp-h"><button class="dnum" data-n="${d.n}" title="Show it on the shop map (Shop tab)" aria-label="Show display ${d.n} on the shop map">${d.n}</button><b>${esc(d.label)}</b><span class="dim">${n0(d.filled)}/${n0(d.slots.length)} filled · ${money(d.value)}${d.boxed ? ' · boxed up' : ''}${d.sale ? ' · for sale' : ''}</span></div><div class="dbody">${sides}</div></div>`;
       }).join('') || `<p class="sub">${SD.length ? 'These are all empty.' : DS.length ? 'None of these in this save.' : 'No card displays or card tables in this save.'}</p>`;
     };
     $('dsp-filter').onclick = e => { const b = e.target.closest('button'); if (!b) return; dfilter = b.dataset.v; store.set('csl-dfilter', dfilter); drawDisplays(); };
@@ -2254,25 +2281,52 @@ function render(S){
       storage: 'Card storage shelf', donation: 'Bulk donation box', boxes: 'Empty box storage', misc: 'Trash bin'};
     const corners = (o, w, dz, cx = 0, cz = 0) => { const t = o.yaw * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
       return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const lx = cx + a * w / 2, lz = cz + b * dz / 2; return [o.x + lx * c + lz * s, o.z - lx * s + lz * c]; }); };
-    let STACKS = {};
+    // ---- what each placed piece adds to store capacity (same steps as capacityOf in head.js / CustomerManager in the game)
+    const CAPI = S.capacity || {}, f2 = v => (v || 0).toFixed(2), bonusOf = t => (GAME.objDeco || {})[t] || 0, dprice = t => (GAME.decoPrice || [])[t] || 0;
+    const CAPD = {};   // display number -> its share of "Cards on display" (the game's running total carries over between displays)
+    for (const d of DS) { const c = (CAPI.cardsPer || [])[d.idx]; if (c != null) CAPD[d.n] = c; }
+    window.__capd = CAPD;
+    let STACKS = {}, SHAPES = [];
+    const LAYERS = new Set((store.get('csl-maplayers') ?? 'furn,deco,disp').split(',').filter(Boolean));
+    let helpsOn = store.get('csl-maphelps') !== '0';
+    const fname = f => f.kind === 'deco' ? (GAME.decoName || {})[f.type] || 'Decoration' : (GAME.furnName || {})[f.type] || KIND_NAME[f.kind] || 'Furniture';
+    const furnHelps = f => f.kind === 'deco' ? dprice(f.type) > 0 : bonusOf(f.type) > 0;
+    const setMapClasses = () => { const svg = $('dsp-map');
+      svg.classList.toggle('helps', helpsOn); for (const k of ['furn', 'deco', 'disp']) svg.classList.toggle('no-' + k, !LAYERS.has(k));
+      document.querySelectorAll('#map-layers button').forEach(b => b.setAttribute('aria-pressed', LAYERS.has(b.dataset.v)));
+      $('map-helps').setAttribute('aria-pressed', helpsOn); drawKey(); };
+    const drawKey = () => { const shown = DS.filter(d => !d.boxed), furn = S.furniture || [], sw = (st, t) => `<span><i style="${st}"></i>${t}</span>`;
+      const k = [];
+      if (helpsOn) {
+        k.push(sw('background:var(--gold)', 'Adds to store capacity'), sw('background:var(--c4)', 'Decorations (each adds its price ÷ $20,000)'), sw('background:var(--ink-2);opacity:.3', 'Adds nothing'));
+        if (LAYERS.has('disp') && shown.length) k.push(sw('background:#fff;border:1.5px solid #1b1730;border-radius:6px', 'Card displays and card tables (numbered)'));
+      } else {
+        if (LAYERS.has('disp')) for (const [kk, t] of [['wall', 'Wall cases'], ['screen', 'Card projectors'], ['shelf', 'Card displays and prize shelf'], ['table', 'Card tables']])
+          if (shown.some(d => KIND(d.type) === kk)) k.push(`<span><i class="k-${kk}-c"></i>${t}</span>`);
+        if (LAYERS.has('furn') && furn.some(f => f.kind !== 'deco')) k.push(sw('background:var(--ink-2);opacity:.3', 'Other furniture'));
+        if (LAYERS.has('deco') && furn.some(f => f.kind === 'deco')) k.push(sw('background:var(--c4);opacity:.5', 'Decorations'));
+      }
+      if (S.lotB) k.push(sw('background:repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 7px);height:3px', 'Doors'));
+      $('map-key').innerHTML = k.join('');
+      document.querySelectorAll('#map-key i[class]').forEach(i => { i.style.background = getComputedStyle(i).fill; }); };
     const drawMap = () => {
       const furn = (S.furniture || []), shown = DS.filter(d => !d.boxed);
-      if (!shown.length) { $('map-panel').hidden = true; return; }
-      $('map-panel').hidden = false;
       // rooms: the game's fixed expansion blocks (from the level file), unlocked in list order; Lot B only once it's bought
       const SR = GAME.shopRooms, lots = [{name: 'Lot A', rects: [SR.baseA, ...SR.A.slice(0, S.rooms)]}];
       if (S.lotB) lots.push({name: 'Lot B', rects: [SR.baseB, ...SR.B.slice(0, S.whRooms)]});
       const rectPts = ([a, b, c, e]) => [[a, b], [c, b], [c, e], [a, e]];
       const shapes = [];
-      // real footprints from the game's models when the site has them (GAME.objSize / decoSize: width, depth, centre x, centre z), else a rough size
+      // real footprints from the game's models when the site has them (GAME.objSize / decoSize: width, depth, centre x, centre z), else a rough size.
+      // Decorations outside count too (statues on the sidewalk), so they're drawn wherever they are.
       const sizeOf = f => f.kind === 'deco' ? (GAME.decoSize || {})[f.type] : (GAME.objSize || {})[f.type];
-      const indoors = (x, z) => lots.some(l => l.rects.some(([a, b, c, e]) => x > a - 0.1 && x < c + 0.1 && z > b - 0.1 && z < e + 0.1));
-      for (const f of furn) { const sz = sizeOf(f); if (f.kind === 'deco' && (!sz || !indoors(f.x, f.z))) continue;   // skip signs mounted outside
-        const [w, dz, cx = 0, cz = 0] = sz || ROUGH_T[f.type] || ROUGH[f.kind] || [0.8, 0.8];
+      for (const f of furn) { const sz = sizeOf(f); if (f.kind === 'deco' && !sz) continue;
+        let [w, dz, cx = 0, cz = 0] = sz || ROUGH_T[f.type] || ROUGH[f.kind] || [0.8, 0.8];
+        if (f.kind === 'deco' && dz < 0.12) dz = 0.16;                                  // posters and wall signs are a few cm deep: draw them thicker so they show
         shapes.push({f, rough: !sz, pts: corners(f, w * 0.9, dz * 0.9, cx, cz)}); }   // drawn 10% smaller: model bounds include overhangs, and neighbours stay apart
       for (const d of shown) { const [w, dz, cx, cz] = DL[d.type].size; const kind = KIND(d.type);
         const thin = kind === 'wall' || kind === 'screen';                       // wall pieces are a few cm deep: draw them thicker so they show
         shapes.push({d, kind, pts: corners(d, w, thin ? 0.22 : dz, cx, thin ? 0.11 : cz)}); }
+      SHAPES = shapes;
       const all = [...shapes.flatMap(s => s.pts), ...lots.flatMap(l => l.rects.flatMap(rectPts))], xs = all.map(p => p[0]), zs = all.map(p => p[1]);
       const x0 = Math.floor(Math.min(...xs)) - 1, x1 = Math.ceil(Math.max(...xs)) + 1, z0 = Math.floor(Math.min(...zs)) - 1, z1 = Math.ceil(Math.max(...zs)) + 1;
       // landscape on wide screens (turn the view a quarter), upright on phones
@@ -2302,8 +2356,10 @@ function render(S){
         g += `<text class="lot" x="${(lx + 0.35).toFixed(2)}" y="${(ly + 0.55).toFixed(2)}">${l.name}</text>`; }
       for (let i = 0; i <= W; i++) g += `<line class="grid" x1="${i}" y1="0" x2="${i}" y2="${H}"/>`;
       for (let i = 0; i <= H; i++) g += `<line class="grid" x1="0" y1="${i}" x2="${W}" y2="${i}"/>`;
-      const fname = f => f.kind === 'deco' ? (GAME.decoName || {})[f.type] || 'Decoration' : (GAME.furnName || {})[f.type] || KIND_NAME[f.kind] || 'Furniture';
-      for (const s of shapes.filter(s => s.f)) g += `<polygon class="furn${s.f.kind === 'deco' ? ' deco' : ''}" points="${poly(s.pts)}"><title>${esc(fname(s.f))}</title></polygon>`;
+      // furniture first, then decorations on top (posters hang on walls and shelves)
+      const fs = shapes.map((s, i) => [s, i]).filter(([s]) => s.f).sort(([a], [b]) => (a.f.kind === 'deco') - (b.f.kind === 'deco'));
+      for (const [s, i] of fs) { const nm = fname(s.f);
+        g += `<polygon class="furn${s.f.kind === 'deco' ? ' deco' : ''}${furnHelps(s.f) ? ' helps' : ''}" data-i="${i}" points="${poly(s.pts)}" tabindex="0" role="button" aria-label="${esc(nm)}"><title>${esc(nm)}</title></polygon>`; }
       // wall pieces hung on top of each other share one spot from above: group them into a stack with one marker
       const ds = shapes.filter(s => s.d).sort((a, b) => (KIND(b.d.type) === 'table') - (KIND(a.d.type) === 'table'));   // tables first, wall pieces on top
       const groups = [];
@@ -2314,53 +2370,87 @@ function render(S){
         if (g0) g0.list.push(s); else groups.push({wallish, lead: s, list: [s]});
       }
       STACKS = {};
+      const adds = d => (CAPD[d.n] || 0) > 0.005;
       for (const G of groups) {
         const list = G.list.sort((a, b) => b.d.y - a.d.y), stack = list.length > 1;      // top to bottom
         for (const s of list) { const [, , c, e] = s.pts.map(P);
-          g += `<g class="mapd-body${inScope(s.d) ? '' : ' out'}"><polygon class="body k-${s.kind}-c" points="${poly(s.pts)}"/>${s.kind === 'table' ? '' : `<line class="front" x1="${c[0]}" y1="${c[1]}" x2="${e[0]}" y2="${e[1]}"/>`}</g>`; }
+          g += `<g class="mapd-body ${adds(s.d) ? 'helps' : 'nohelp'}"><polygon class="body k-${s.kind}-c" points="${poly(s.pts)}"/>${s.kind === 'table' ? '' : `<line class="front" x1="${c[0]}" y1="${c[1]}" x2="${e[0]}" y2="${e[1]}"/>`}</g>`; }
         const pts = list.flatMap(s => s.pts), mid = pts.reduce((m, p) => [m[0] + p[0] / pts.length, m[1] + p[1] / pts.length], [0, 0]), [mx, my] = P(mid);
-        const ns = list.map(s => s.d.n), out = list.every(s => !inScope(s.d)) ? ' out' : '';
+        const ns = list.map(s => s.d.n), cls = list.some(s => adds(s.d)) ? '' : ' nohelp';
         if (!stack) { const d = list[0].d, tip = `#${d.n} ${d.label} · ${d.filled}/${d.slots.length} filled · ${money(d.value)}`;
-          g += `<g class="mapd${out}" data-n="${d.n}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title>`
+          g += `<g class="mapd${cls}" data-n="${d.n}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title>`
             + `<polygon class="hit" points="${poly(list[0].pts)}"/><g class="num"><circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r=".26"/><text x="${mx.toFixed(2)}" y="${my.toFixed(2)}">${d.n}</text></g></g>`;
           continue; }
         const key = ns.join('-'); STACKS[key] = list.map(s => s.d);
         const tip = `${list.length} stacked here, top to bottom: ` + list.map(s => '#' + s.d.n).join(', ');
         const label = `×${list.length}`, w = 0.3 + label.length * 0.2;
-        g += `<g class="mapd stack${out}" data-stack="${key}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title>`
+        g += `<g class="mapd stack${cls}" data-stack="${key}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title>`
           + `<polygon class="hit" points="${poly(list[0].pts)}"/><g class="num"><rect x="${(mx - w / 2).toFixed(2)}" y="${(my - 0.26).toFixed(2)}" width="${w.toFixed(2)}" height=".52" rx=".26"/><text x="${mx.toFixed(2)}" y="${my.toFixed(2)}">${label}</text></g></g>`;
       }
       const svg = $('dsp-map'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.maxHeight = wide ? '' : '80vh'; svg.innerHTML = g;
-      const boxed = DS.filter(d => d.boxed).length;
-      $('map-sub').textContent = `Lot A with ${S.rooms} expansion${S.rooms === 1 ? '' : 's'}` + (S.lotB ? `, Lot B with ${S.whRooms}` : '') + ' · ' + (shown.length === 1 ? '1 display or card table placed' : `${n0(shown.length)} displays and card tables placed`) + (boxed ? ` · ${boxed} boxed up (not on the map)` : '') + ' · 1 square = 1 metre';
-      $('map-key').innerHTML = [['wall', 'Wall cases'], ['screen', 'Card projectors'], ['shelf', 'Card displays and prize shelf'], ['table', 'Card tables']]
-        .filter(([k]) => shown.some(d => KIND(d.type) === k)).map(([k, t]) => `<span><i class="k-${k}-c" style="background:currentColor"></i>${t}</span>`).join('')
-        + `<span><i style="background:var(--ink-2);opacity:.3"></i>Other furniture${GAME.objSize ? '' : ' (rough size)'}</span>` + (S.lotB ? '<span><i style="background:repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 7px);height:3px"></i>Doors</span>' : '');
-      document.querySelectorAll('#map-key i[class]').forEach(i => { i.style.background = getComputedStyle(i).fill; });
+      const boxed = DS.filter(d => d.boxed).length, nf = furn.filter(f => f.kind !== 'deco').length, nd = furn.filter(f => f.kind === 'deco').length;
+      const pl = (n, one, many) => `${n0(n)} ${n === 1 ? one : many}`;
+      $('map-sub').textContent = `Lot A with ${S.rooms} expansion${S.rooms === 1 ? '' : 's'}` + (S.lotB ? `, Lot B with ${S.whRooms}` : '')
+        + ` · ${pl(shown.length, 'display or card table', 'displays and card tables')}, ${pl(nf, 'piece', 'pieces')} of furniture, ${pl(nd, 'decoration', 'decorations')}`
+        + (boxed ? ` · ${boxed} display${boxed === 1 ? '' : 's'} boxed up (not on the map)` : '') + ' · 1 square = 1 metre';
+      setMapClasses();
     };
-    const jump = n => { if (!SD.some(d => d.n === +n)) { scope = 'all'; store.set('csl-dscope', scope); drawKpis(); drawDups(); drawMissing(); }
+    // ---- map popover: a stack's list, or what the tapped piece adds to store capacity
+    const pop = $('map-pop');
+    let selEl = null;
+    const closePop = () => { pop.hidden = true; if (selEl) selEl.classList.remove('sel'); selEl = null; };
+    const placePop = el => { const wr = $('map-wrap').getBoundingClientRect(), r0 = el.getBoundingClientRect();
+      pop.hidden = false;
+      const pw = pop.offsetWidth, ph = pop.offsetHeight, sl = $('map-wrap').scrollLeft, st = $('map-wrap').scrollTop;
+      pop.style.left = (sl + Math.max(4, Math.min(r0.left - wr.left + r0.width / 2 - pw / 2, wr.width - pw - 4))) + 'px';
+      pop.style.top = (st + (r0.bottom - wr.top + 6 + ph > wr.height ? Math.max(4, r0.top - wr.top - ph - 6) : r0.bottom - wr.top + 6)) + 'px'; };
+    const select = el => { if (selEl) selEl.classList.remove('sel'); selEl = el; el.classList.add('sel'); };
+    const popHead = (t, sub) => `<div class="mp-h"><span>${t}${sub ? `<br><span class="dim">${sub}</span>` : ''}</span><button class="mp-x" aria-label="Close">×</button></div>`;
+    const kv = (k, v) => `<div class="mp-kv"><span>${k}</span><b>${v}</b></div>`;
+    const capNote = () => CAPI.max == null ? '' : CAPI.raw > 20
+      ? `<p class="mp-note">Your decoration bonus is already over the +20 cap (+${f2(CAPI.raw)}), so this doesn't change your capacity right now.</p>`
+      : `<p class="mp-note">Decoration bonus now +${f2(CAPI.raw)}, which rounds to +${CAPI.bonusR} of the +20 max${CAPI.toNext ? ` (${f2(CAPI.toNext)} more for the next +1)` : ''}.</p>`;
+    const infoFurn = f => { const nm = esc(fname(f)), furn = S.furniture || [];
+      if (f.kind === 'deco') { const p = dprice(f.type), n = furn.filter(x => x.kind === 'deco' && x.type === f.type).length, each = p / 20000;
+        return popHead(nm, 'Decoration' + (n > 1 ? ` · 1 of ${n} in your shop` : '')) + kv('Price', money(p)) + kv('Adds (price ÷ $20,000)', '+' + f2(each))
+          + (n > 1 ? kv(`All ${n} together`, '+' + f2(each * n)) : '')
+          + `<p class="mp-note">${CAPI.decoQty >= 5 ? `You have ${n0(CAPI.decoCount)} decorations, already at the +5 most that placing more can give.` : `It also counts toward +1 for every 20 decorations: you have ${n0(CAPI.decoCount)}, ${20 - CAPI.decoCount % 20} more for the next +1.`}</p>` + capNote(); }
+      const b = bonusOf(f.type), here = furn.filter(x => x.kind !== 'deco' && x.type === f.type).length, N = (CAPI.diyItems || {})[f.type] || here;
+      if (!b) return popHead(nm, 'Furniture' + (here > 1 ? ` · ${here} in your shop` : '')) + '<p class="mp-note">Adds nothing to store capacity.</p>';
+      return popHead(nm, N > 1 ? `Furniture · 1 of ${N} in your ${N > here ? `save (${N - here} boxed up)` : 'shop'}` : 'Furniture') + kv('Adds', '+' + f2(b)) + (N > 1 ? kv(`All ${N} together`, '+' + f2(b * N)) : '') + capNote(); };
+    const infoDisp = d => { const c = CAPD[d.n];
+      return popHead(`<span class="dnum">${d.n}</span> ${esc(d.label)}`, `${n0(d.filled)}/${n0(d.slots.length)} filled · ${money(d.value)}`)
+        + (c != null ? kv('Adds (cards on display)', '+' + f2(c)) + `<p class="mp-note">Card value ÷ $50,000 × ${bonusOf(d.type)}. The game keeps one running total across your displays, so this also counts the cards on the displays numbered before it.</p>` + capNote()
+          : `<p class="mp-note">${d.sale ? 'Card tables you sell from don\'t add to store capacity.' : 'Adds nothing to store capacity.'}</p>`)
+        + `<button class="mp-row mp-go" data-n="${d.n}">Show its cards on the Displays tab →</button>`; };
+    const openStack = m => { const list = STACKS[m.dataset.stack]; if (!list) return;
+      pop.innerHTML = popHead(`${list.length} displays stacked here`, 'top to bottom · tap one to see its cards')
+        + list.map(d => `<button class="mp-row" data-n="${d.n}"><span class="dnum">${d.n}</span><span>${esc(d.label)}<br><span class="dim">${n0(d.filled)}/${n0(d.slots.length)} filled · ${money(d.value)}${CAPD[d.n] != null ? ` · adds +${f2(CAPD[d.n])}` : ''}</span></span></button>`).join('');
+      select(m); placePop(m); pop.querySelector('.mp-row').focus(); };
+    const openItem = el => {
+      if (el.matches('.mapd.stack')) return openStack(el);
+      if (el.matches('.mapd')) pop.innerHTML = infoDisp(DS.find(d => d.n === +el.dataset.n));
+      else pop.innerHTML = infoFurn(SHAPES[+el.dataset.i].f);
+      select(el); placePop(el); };
+    const jump = n => { showTab('displays');
+      if (!SD.some(d => d.n === +n)) { scope = 'all'; store.set('csl-dscope', scope); drawKpis(); drawDups(); drawMissing(); }
       if (dfilter === 'filled' && !DS.find(d => d.n === +n).filled) { dfilter = 'all'; }
       drawDisplays(); const el = $('dsp-' + n); if (!el) return; el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
-    const pop = $('map-pop');
-    const closePop = () => { pop.hidden = true; };
-    const openStack = (m) => { const list = STACKS[m.dataset.stack]; if (!list) return;
-      pop.innerHTML = `<div class="mp-h">${list.length} displays stacked here <span class="dim">top to bottom</span><button class="mp-x" aria-label="Close">×</button></div>`
-        + list.map(d => `<button class="mp-row" data-n="${d.n}"><span class="dnum">${d.n}</span><span>${esc(d.label)}<br><span class="dim">${n0(d.filled)}/${n0(d.slots.length)} filled · ${money(d.value)}</span></span></button>`).join('');
-      const wr = $('map-wrap').getBoundingClientRect(), r0 = m.getBoundingClientRect();
-      pop.hidden = false;
-      const pw = pop.offsetWidth, ph = pop.offsetHeight;
-      pop.style.left = Math.max(4, Math.min(r0.left - wr.left + r0.width / 2 - pw / 2, wr.width - pw - 4)) + 'px';
-      pop.style.top = (r0.bottom - wr.top + 6 + ph > wr.height ? Math.max(4, r0.top - wr.top - ph - 6) : r0.bottom - wr.top + 6) + 'px';
-      pop.querySelector('.mp-row').focus(); };
+    const showOnMap = n => { showTab('store');
+      const m = [...document.querySelectorAll('#dsp-map .mapd')].find(m => m.dataset.n === String(n) || (m.dataset.stack || '').split('-').includes(String(n)));
+      if (!m) return; if (!LAYERS.has('disp')) { LAYERS.add('disp'); store.set('csl-maplayers', [...LAYERS].join(',')); setMapClasses(); }
+      $('map-panel').scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => openItem(m), 350); };
     pop.onclick = e => { if (e.target.closest('.mp-x')) return closePop(); const b = e.target.closest('.mp-row'); if (b) { closePop(); jump(b.dataset.n); } };
-    document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#map-pop') && !e.target.closest('.mapd.stack')) closePop(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
-    $('dsp-map').onclick = e => { const m = e.target.closest('.mapd'); if (!m) return; if (m.dataset.stack) openStack(m); else jump(m.dataset.n); };
-    $('dsp-map').onkeydown = e => { const m = e.target.closest('.mapd'); if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); m.dataset.stack ? openStack(m) : jump(m.dataset.n); } };
-    $('dsp-list').onmouseover = e => { const b = e.target.closest('.dsp'); document.querySelectorAll('#dsp-map .mapd').forEach(m => m.classList.toggle('hot', !!b && (m.dataset.n === b.dataset.n || (m.dataset.stack || '').split('-').includes(b.dataset.n)))); };
-    $('dsp-list').onmouseleave = () => document.querySelectorAll('#dsp-map .mapd.hot').forEach(m => m.classList.remove('hot'));
+    document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#map-pop') && !e.target.closest('#dsp-map .mapd, #dsp-map .furn')) closePop(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { const s = selEl; closePop(); if (s) s.focus(); } });
+    $('dsp-map').onclick = e => { const m = e.target.closest('.mapd, .furn'); if (m) openItem(m); };
+    $('dsp-map').onkeydown = e => { const m = e.target.closest('.mapd, .furn'); if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openItem(m); } };
+    $('map-layers').onclick = e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v;
+      LAYERS.has(v) ? LAYERS.delete(v) : LAYERS.add(v); store.set('csl-maplayers', [...LAYERS].join(',')); closePop(); setMapClasses(); };
+    $('map-helps').onclick = () => { helpsOn = !helpsOn; store.set('csl-maphelps', helpsOn ? '1' : '0'); setMapClasses(); };
+    $('dsp-list').onclick = e => { const b = e.target.closest('button.dnum'); if (b) showOnMap(b.dataset.n); };
     $('dsp-scope').onclick = e => { const b = e.target.closest('button'); if (!b) return; scope = b.dataset.v; store.set('csl-dscope', scope);
-      EXPANDED.delete('dup-rows'); EXPANDED.delete('mis-cards'); drawKpis(); drawDups(); drawMissing(); drawDisplays(); drawMap(); };
+      EXPANDED.delete('dup-rows'); EXPANDED.delete('mis-cards'); drawKpis(); drawDups(); drawMissing(); drawDisplays(); };
     drawKpis(); drawDups(); drawMissing(); drawDisplays(); drawMap();
   }
 
@@ -2554,7 +2644,7 @@ wireImport();
 (() => {
   let M = null;
   try { M = JSON.parse(store.get(MODEL_KEY) || 'null'); } catch (e) {}
-  if (M && M.v === 12 && M.sets) showDashboard(M, location.hash.slice(1));
+  if (M && M.v === 13 && M.sets) showDashboard(M, location.hash.slice(1));
   else showImport();
 })();
 
