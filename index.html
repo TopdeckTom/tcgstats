@@ -7,6 +7,7 @@
 <meta name="description" content="Free stats viewer for TCG Card Shop Simulator 1.0 saves: sales, pricing, your card binder, graded cards, pack openers and achievements. Runs in your browser - your save is never uploaded.">
 <meta property="og:title" content="TCG Stats - TCG Card Shop Simulator Save Viewer">
 <meta property="og:url" content="https://topdecktom.github.io/tcgstats/">
+<link rel="canonical" href="https://topdecktom.github.io/tcgstats/">
 <meta property="og:description" content="Drop in your save to see sales, pricing, your card binder, graded cards and pack openers. Nothing is uploaded.">
 <link rel="icon" type="image/webp" href="assets/p/6.webp?v=69047376">
 <style>
@@ -169,7 +170,7 @@ tr.collector td{border-top:1px dashed var(--border)}
 .tip.on{opacity:1}
 .tip b{font-variant-numeric:tabular-nums}
 .tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
-svg.spark{display:inline-block;vertical-align:middle;width:72px;height:20px;overflow:visible}
+svg.spark{cursor:help;display:inline-block;vertical-align:middle;width:72px;height:20px;overflow:visible}
 
 /* tables */
 .tbl{overflow:auto}
@@ -1033,7 +1034,7 @@ const starRow = (n, size = 18) => Array.from({length: 5}, (_, k) => `<img src="$
   };
   let pinned = null;   // a tap or click keeps the tooltip open until the next tap elsewhere (phones fire mouseout right after a tap)
   const hide = el => { if (box && (!el || el === cur)) { box.style.display = 'none'; cur = null; } };
-  const infoOf = e => e.target.closest && e.target.closest('.info[data-tip]');
+  const infoOf = e => e.target.closest && e.target.closest('.info[data-tip], .spark[data-tip]');
   document.addEventListener('mouseover', e => { const el = infoOf(e); if (el) show(el); });
   document.addEventListener('mouseout', e => { const el = infoOf(e); if (el && el !== pinned && !el.contains(e.relatedTarget)) hide(el); });
   document.addEventListener('focusin', e => { const el = infoOf(e); if (el) show(el); });
@@ -1360,8 +1361,9 @@ function spark(values, w = 72, h = 20){
   const v = values.filter(x => Number.isFinite(x)); if (v.length < 2) return '';
   const lo = Math.min(...v), hi = Math.max(...v), rng = hi - lo || 1;
   const pts = v.map((x, k) => `${(k / (v.length - 1) * w).toFixed(1)},${(h - 2 - (x - lo) / rng * (h - 4)).toFixed(1)}`).join(' ');
-  const up = v[v.length - 1] >= v[0];
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-label="${up ? 'rising' : 'falling'} over 30 days"><polyline points="${pts}" fill="none" stroke="var(${up ? '--pos' : '--neg'})" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  const up = v[v.length - 1] >= v[0], d = v.length - 1, a = v[0], z = v[v.length - 1], ch = a ? (z - a) / a * 100 : 0;
+  const tip = `${unit(a)} → ${unit(z)} over the last ${d} day${d === 1 ? '' : 's'} (${ch >= 0 ? '+' : '−'}${Math.abs(ch).toFixed(1)}%). The line color only shows if today's price is up or down from ${d} day${d === 1 ? '' : 's'} ago, not the % vs base price.`;
+  return `<svg class="spark" tabindex="0" data-tip="${tip}" viewBox="0 0 ${w} ${h}" aria-label="${up ? 'rising' : 'falling'} over the last ${d} days"><polyline points="${pts}" fill="none" stroke="var(${up ? '--pos' : '--neg'})" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 }
 // price history from "% vs base" series: price_k = base * (1 + p_k/100)
 const priceSeries = (price, chg, hist) => { const base = price / (1 + chg / 100); return Number.isFinite(base) && base > 0 ? [...hist, chg].map(p => base * (1 + p / 100)) : []; };
