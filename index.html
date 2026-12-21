@@ -381,6 +381,7 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
 .rpt footer{display:block;max-width:none;text-align:left;margin-top:16px;border-top:1px solid #bbb;padding-top:5px;color:#555;font-size:7.5pt}
 
 /* card displays */
+.dsp-top{margin-bottom:14px}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--ink-2);cursor:pointer}
 .dsps{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .dsp{background:var(--sunk);border:1px solid var(--border);border-radius:12px;padding:10px 12px 12px;max-width:100%}
@@ -684,10 +685,12 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
 
     <!-- card displays: each display drawn in its in-game layout (slot positions read from the game's prefabs) -->
     <div class="page" data-page="displays">
+      <div class="filters dsp-top"><div class="seg" id="dsp-scope" aria-label="Which furniture"><button data-v="all">All</button><button data-v="display">Display only</button><button data-v="sale">For sale only</button></div>
+        <span class="info" tabindex="0" data-tip="Display only = furniture the game marks as not for sale (wall cases, card displays, projectors, the Card Display Table and the Tournament Prize Shelf). For sale only = the card tables customers buy from (Card Table, its Blue and Green versions, and the Vintage Card Table). Everything on this tab follows this choice.">i</span></div>
       <section class="kpis" id="dsp-kpis"></section>
       <section class="panel">
         <div class="panel-head"><div><h2>Duplicates on display <span class="info" tabindex="0" data-tip="The same card (same border and foil) at the same grade in more than one slot. Ungraded copies count as their own grade.">i</span></h2><p class="sub" id="dup-sub"></p></div>
-          <div class="filters"><label class="chk"><input type="checkbox" id="dck-tables"> Include card tables</label></div></div>
+          </div>
         <div class="tbl"><table><thead><tr><th>Card</th><th class="n">Grade</th><th class="n">Copies</th><th>Where</th></tr></thead><tbody id="dup-rows"></tbody></table></div>
       </section>
       <section class="panel">
@@ -2120,25 +2123,31 @@ function render(S){
     DS.forEach(d => { d.label = dname(d.type) + (seen[d.type] > 1 ? ' #' + d.k : ''); d.sale = DL[d.type].sale; d.filled = d.slots.filter(Boolean).length;
       d.value = sum(d.slots.filter(c => c && !c.unknown), slotVal); });
     const unknownTypes = (S.displays || []).filter(d => !DL[d.type]).length;
-    const allSlots = DS.flatMap(d => d.slots.map((c, k) => c && !c.unknown ? {...c, d, k} : null).filter(Boolean));
+    const ALL = DS.flatMap(d => d.slots.map((c, k) => c && !c.unknown ? {...c, d, k} : null).filter(Boolean));
     const gradeName = g => g ? 'Grade ' + g : 'Ungraded';
-    $('dsp-kpis').innerHTML = kpiHTML('a/Furniture', 'Card displays', n0(DS.length), `${n0(DS.filter(d => !d.sale).length)} display-only · ${n0(DS.filter(d => d.sale).length)} card tables`)
-      + kpiHTML('u/cards', 'Cards on display', n0(allSlots.length), `${n0(sum(DS, d => d.slots.length) - sum(DS, d => d.filled))} empty slots`)
-      + kpiHTML('a/Grading', 'Graded on display', n0(allSlots.filter(c => c.grade).length), `${n0(allSlots.filter(c => c.grade === 10).length)} Gem Mint 10s`)
-      + kpiHTML('u/cash', 'Value on display', money(sum(DS, d => d.value)), 'graded cards at graded value');
-
-    let withTables = store.get('csl-dtables') === '1';
-    $('dck-tables').checked = withTables;
+    // scope: everything, display-only furniture, or the card tables you sell from (the game's m_ItemNotForSale flag)
+    let scope = store.get('csl-dscope') || 'display';
+    const inScope = d => scope === 'all' || (scope === 'sale') === d.sale;
+    let SD = DS, allSlots = ALL;
+    const drawKpis = () => {
+      SD = DS.filter(inScope); allSlots = ALL.filter(x => inScope(x.d));
+      document.querySelectorAll('#dsp-scope button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === scope);
+        b.textContent = {all: 'All', display: 'Display only', sale: 'For sale only'}[b.dataset.v] + ` (${n0(b.dataset.v === 'all' ? DS.length : DS.filter(d => (b.dataset.v === 'sale') === d.sale).length)})`; });
+      $('dsp-kpis').innerHTML = kpiHTML('a/Furniture', scope === 'sale' ? 'Card tables' : scope === 'display' ? 'Display-only furniture' : 'Displays and card tables', n0(SD.length), `${n0(sum(SD, d => d.slots.length))} slots in total`)
+        + kpiHTML('u/cards', scope === 'sale' ? 'Cards on the tables' : 'Cards on display', n0(allSlots.length), `${n0(sum(SD, d => d.slots.length) - sum(SD, d => d.filled))} empty slots`)
+        + kpiHTML('a/Grading', 'Graded', n0(allSlots.filter(c => c.grade).length), `${n0(allSlots.filter(c => c.grade === 10).length)} Gem Mint 10s`)
+        + kpiHTML('u/cash', 'Value', money(sum(SD, d => d.value)), 'graded cards at graded value');
+    };
     let dupKeys = new Set();
     const where = x => `${esc(x.d.label)} <span class="dim">slot ${x.k + 1}</span>`;
     const drawDups = () => {
-      const pool = allSlots.filter(x => withTables || !x.d.sale), by = new Map();
+      const pool = allSlots, by = new Map();
       for (const x of pool) { const key = x.set + '|' + x.i + '|' + x.grade; by.has(key) ? by.get(key).push(x) : by.set(key, [x]); }
       const dups = [...by].filter(([, v]) => v.length > 1).sort((a, b) => b[1].length - a[1].length || b[1][0].grade - a[1][0].grade);
       dupKeys = new Set(dups.map(([k]) => k));
-      $('dup-sub').textContent = dups.length ? `${n0(dups.length)} card${dups.length === 1 ? '' : 's'} on display more than once` + (withTables ? '' : ' · card tables left out') : '';
+      $('dup-sub').textContent = dups.length ? `${n0(dups.length)} card${dups.length === 1 ? ' is' : 's are'} in more than one slot` : '';
       showRows('dup-rows', dups.map(([, v]) => `<tr><td>${label(card(v[0].set, v[0].i) || {set: v[0].set, i: v[0].i})}</td><td class="n">${v[0].grade ? `<span class="grade${v[0].grade === 10 ? ' g10' : ''}">${v[0].grade}</span>` : '<span class="dim">ungraded</span>'}</td><td class="n"><b>${v.length}</b></td><td>${v.map(where).join('<br>')}</td></tr>`),
-        25, 4, pool.length ? `No duplicates. Every card on your ${withTables ? 'displays and card tables' : 'displays'} is there once at its grade.` : 'No cards on display.');
+        25, 4, pool.length ? 'No duplicates. Every card here is in one slot at its grade.' : 'No cards here.');
     };
     REDRAW['dup-rows'] = drawDups;
 
@@ -2154,10 +2163,10 @@ function render(S){
       const set = $('mis-set').value, gv = $('mis-grade').value, sdef = setsWith.find(s => s.id === set);
       if (!sdef) { $('mis-cards').innerHTML = '<p class="sub">No sets in this save.</p>'; $('mis-sub').textContent = ''; return; }
       const ok = gv === 'any' ? (g => g > 0) : (g => g === +gv);
-      const have = new Set(allSlots.filter(x => x.set === set && ok(x.grade) && (withTables || !x.d.sale)).map(x => x.i));
+      const have = new Set(allSlots.filter(x => x.set === set && ok(x.grade)).map(x => x.i));
       const miss = []; for (let i = 0; i < sdef.counts.length; i++) if (!have.has(i)) miss.push(i);
       const gl = gv === 'any' ? 'graded' : gv === '0' ? 'ungraded' : 'at grade ' + gv;
-      $('mis-sub').textContent = `${n0(have.size)} of ${n0(sdef.counts.length)} ${setName(set)} cards on display ${gl} · ${n0(miss.length)} missing`;
+      $('mis-sub').textContent = `${n0(have.size)} of ${n0(sdef.counts.length)} ${setName(set)} cards ${scope === 'sale' ? 'on your card tables' : 'on display'} ${gl} · ${n0(miss.length)} missing`;
       REDRAW['mis-cards'] = drawMissing;
       showCells('mis-cards', miss.map(i => { const c = card(set, i) || {}; const m = cardMeta(set, i);
         return `<div class="cell">${cardHTML(set, i, {w: 88, missing: true})}<b>${esc(m.name)}</b><span class="dim">${esc(variant(m))}<br>${c.n ? `${n0(c.n)} in binder` : 'none in binder'}</span></div>`; }), 30, `Nothing missing. Every ${setName(set)} card is on display ${gl}.`);
@@ -2170,15 +2179,15 @@ function render(S){
     const slotHTML = (c, k, d) => {
       if (!c) return '<div class="dslot empty"></div>';
       if (c.unknown) return `<div class="dslot unk" tabindex="0" data-tip="Slot ${k + 1}: a card this site doesn't know yet">?</div>`;
-      const m = cardMeta(c.set, c.i), key = c.set + '|' + c.i + '|' + c.grade, dup = dupKeys.has(key) && (withTables || !d.sale);
-      const others = dup ? allSlots.filter(x => x.set + '|' + x.i + '|' + x.grade === key && !(x.d === d && x.k === k) && (withTables || !x.d.sale)).map(x => `${x.d.label} slot ${x.k + 1}`) : [];
+      const m = cardMeta(c.set, c.i), key = c.set + '|' + c.i + '|' + c.grade, dup = dupKeys.has(key) && inScope(d);
+      const others = dup ? allSlots.filter(x => x.set + '|' + x.i + '|' + x.grade === key && !(x.d === d && x.k === k)).map(x => `${x.d.label} slot ${x.k + 1}`) : [];
       const tip = `Slot ${k + 1}: ${cardLabel(c.set, c.i)} · ${setName(c.set)} · ${gradeName(c.grade)} · ${unit(slotVal(c))}${others.length ? '. Also on ' + others.join(', ') : ''}`;
       return `<div class="dslot${c.grade ? ' g' : ''}${dup ? ' dup' : ''}" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${c.grade ? `<span class="gb${c.grade === 10 ? ' g10' : ''}">${c.grade}</span>` : ''}${cardHTML(c.set, c.i, {w: 60})}${dup ? '<span class="db">DUP</span>' : ''}</div>`;
     };
     const drawDisplays = () => {
       document.querySelectorAll('#dsp-filter button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === dfilter));
-      const list = DS.filter(d => dfilter === 'all' || d.filled);
-      $('dsp-sub').textContent = `${n0(list.length)} of ${n0(DS.length)} displays · slot numbers follow the game's own order` + (unknownTypes ? ` · ${unknownTypes} the site can't draw yet` : '');
+      const list = SD.filter(d => dfilter === 'all' || d.filled);
+      $('dsp-sub').textContent = `${n0(list.length)} of ${n0(SD.length)} shown · slot numbers follow the game's own order` + (unknownTypes ? ` · ${unknownTypes} the site can't draw yet` : '');
       $('dsp-list').innerHTML = list.map(d => {
         const L = DL[d.type], kind = KIND(d.type), two = L.sides.length > 1;
         const tw = kind === 'screen' ? SCREEN_W[d.type] || 120 : L.sides[0].cols > 6 ? 52 : TW[kind];
@@ -2186,11 +2195,12 @@ function render(S){
           for (const [k, col, row] of sd.slots) cells[row * sd.cols + col] = slotHTML(d.slots[k] || null, k, d);
           return `${two ? `<div class="dsp-side">Side ${si + 1}</div>` : ''}<div class="dgrid" style="--cols:${sd.cols};--tw:${tw}px">${cells.join('')}</div>`; }).join('');
         return `<div class="dsp k-${kind}${SKIN[d.type] ? ' ' + SKIN[d.type] : ''}"><div class="dsp-h"><b>${esc(d.label)}</b><span class="dim">${n0(d.filled)}/${n0(d.slots.length)} filled · ${money(d.value)}${d.boxed ? ' · boxed up' : ''}${d.sale ? ' · for sale' : ''}</span></div><div class="dbody">${sides}</div></div>`;
-      }).join('') || `<p class="sub">${DS.length ? 'All your displays are empty.' : 'No card displays or card tables in this save.'}</p>`;
+      }).join('') || `<p class="sub">${SD.length ? 'These are all empty.' : DS.length ? 'None of these in this save.' : 'No card displays or card tables in this save.'}</p>`;
     };
     $('dsp-filter').onclick = e => { const b = e.target.closest('button'); if (!b) return; dfilter = b.dataset.v; store.set('csl-dfilter', dfilter); drawDisplays(); };
-    $('dck-tables').oninput = () => { withTables = $('dck-tables').checked; store.set('csl-dtables', withTables ? '1' : '0'); drawDups(); drawMissing(); drawDisplays(); };
-    drawDups(); drawMissing(); drawDisplays();
+    $('dsp-scope').onclick = e => { const b = e.target.closest('button'); if (!b) return; scope = b.dataset.v; store.set('csl-dscope', scope);
+      EXPANDED.delete('dup-rows'); EXPANDED.delete('mis-cards'); drawKpis(); drawDups(); drawMissing(); drawDisplays(); };
+    drawKpis(); drawDups(); drawMissing(); drawDisplays();
   }
 
   // ---------- tournament sign-up chances ----------
