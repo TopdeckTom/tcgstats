@@ -82,6 +82,7 @@ img{display:block}
 @media (max-width:560px){.links{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px}.links .ic{height:40px}.links .ic-steam,.links .ic-discord{width:40px;height:40px}.links .ic-discord svg{width:23px}.links .ic-wiki{height:22px;width:95px}.links .lb{font-size:.82rem}}
 
 .topbar .actions{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:560px){.topbar{flex-wrap:wrap}.topbar .actions{width:100%;gap:6px}.topbar .actions .btn{padding:7px 10px;font-size:.78rem}}
 .btn{font:700 .84rem var(--sans);border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink);white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
 .btn:hover{border-color:var(--ink-2)}
 .btn.primary{background:linear-gradient(#ffd25a,#f5a400);border-color:#d98c00;color:#3a2400;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
@@ -438,6 +439,8 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
           <button type="button" role="menuitem" data-export="csv">Download CSV<small>Same report as a spreadsheet (Excel, Google Sheets)</small></button>
         </div>
       </div>
+      <!-- Foil hover animation on/off (setHoverAnim in render.js); label shows the current state -->
+      <button class="btn" id="btn-anim" type="button" aria-pressed="true" title="Foil cards shimmer when you hover over them">Animation: On</button>
       <!-- Label is set by setTheme() in render.js: it names the mode the button switches to -->
       <button class="btn" id="btn-theme" title="Switch to light mode">Light Mode</button>
     </div>
@@ -546,8 +549,6 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
             <select id="b-el" aria-label="Element"><option value="">All elements</option><option value="0">Fire</option><option value="1">Earth</option><option value="2">Water</option><option value="3">Wind</option></select>
             <select id="b-state" aria-label="Completion"><option value="">All monsters</option><option value="gap">Missing a version</option><option value="full">Complete</option></select>
             <select id="b-sort" aria-label="Sort"><option value="dex">Sort: number</option><option value="value">Sort: value</option><option value="price">Sort: price shown</option></select>
-            <!-- Turns the foil shine sweep on card hover on/off (see setHoverAnim in render.js) -->
-            <label title="Foil cards shimmer when you hover over them"><input type="checkbox" id="b-anim" checked> Hover animation</label>
           </div>
         </div>
         <div class="binder" id="binder"></div>
@@ -2375,16 +2376,16 @@ function setTheme(t){
 }
 setTheme(store.get('csl-theme') || 'dark');
 $('btn-theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-// Foil hover animation (Collection binder switch). On by default, but off by default for people whose
+// Foil hover animation (header button). On by default, but off by default for people whose
 // computer is set to reduce motion. The choice is remembered in this browser only.
 function setHoverAnim(on){
   document.documentElement.classList.toggle('no-shine', !on);
   store.set('csl-anim', on ? '1' : '0');
-  $('b-anim').checked = on;
+  const b = $('btn-anim'); b.setAttribute('aria-pressed', on); b.textContent = 'Animation: ' + (on ? 'On' : 'Off');
 }
 { const saved = store.get('csl-anim');
   setHoverAnim(saved !== null ? saved === '1' : !matchMedia('(prefers-reduced-motion: reduce)').matches); }
-$('b-anim').onchange = e => setHoverAnim(e.target.checked);
+$('btn-anim').onclick = () => setHoverAnim(document.documentElement.classList.contains('no-shine'));
 // Footer contact link, assembled here rather than written in the HTML so basic scrapers don't find it.
 { const a = ['topdecktomtcg', 'gmail.com'].join('@');
   $('contact').innerHTML = `Feedback or found an issue? Email <a href="mailto:${a}?subject=${encodeURIComponent('TCG Stats feedback')}">${a}</a>`; }
