@@ -242,7 +242,7 @@ th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--accent-ink)}
 .tcard.foil:hover .shine{background-position:100% 0}
 .tcard.foil::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%) -150% 0/300% 100% no-repeat;mix-blend-mode:overlay;transition:background-position .7s;pointer-events:none}
 .tcard.foil:hover::after{background-position:150% 0}
-/* "Hover animation" switch off (html.no-shine): foils keep their static shine, nothing moves on hover */
+/* "Card animation" button off (html.no-shine): foils keep their static shine, nothing moves on hover */
 .no-shine .tcard.foil .shine,.no-shine .tcard.foil::after{transition:none}
 .no-shine .tcard.foil:hover .shine{background-position:center}
 .no-shine .tcard.foil:hover::after{background-position:-150% 0}
@@ -440,7 +440,7 @@ footer .contact{color:var(--ink-2);font-weight:600;margin-bottom:4px}
         </div>
       </div>
       <!-- Foil hover animation on/off (setHoverAnim in render.js); label shows the current state -->
-      <button class="btn" id="btn-anim" type="button" aria-pressed="true" title="Foil cards shimmer when you hover over them">Animation: On</button>
+      <button class="btn" id="btn-anim" type="button" aria-pressed="true" title="Foil cards shimmer when you hover over them">Card animation: On</button>
       <!-- Label is set by setTheme() in render.js: it names the mode the button switches to -->
       <button class="btn" id="btn-theme" title="Switch to light mode">Light Mode</button>
     </div>
@@ -2378,13 +2378,13 @@ setTheme(store.get('csl-theme') || 'dark');
 $('btn-theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 // Foil hover animation (header button). On by default, but off by default for people whose
 // computer is set to reduce motion. The choice is remembered in this browser only.
-function setHoverAnim(on){
+function setHoverAnim(on, save = true){
   document.documentElement.classList.toggle('no-shine', !on);
-  store.set('csl-anim', on ? '1' : '0');
-  const b = $('btn-anim'); b.setAttribute('aria-pressed', on); b.textContent = 'Animation: ' + (on ? 'On' : 'Off');
+  if (save) store.set('csl-anim', on ? '1' : '0');   // only a click saves, so the default can still follow the computer's setting
+  const b = $('btn-anim'); b.setAttribute('aria-pressed', on); b.textContent = 'Card animation: ' + (on ? 'On' : 'Off');
 }
 { const saved = store.get('csl-anim');
-  setHoverAnim(saved !== null ? saved === '1' : !matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  setHoverAnim(saved !== null ? saved === '1' : !matchMedia('(prefers-reduced-motion: reduce)').matches, false); }
 $('btn-anim').onclick = () => setHoverAnim(document.documentElement.classList.contains('no-shine'));
 // Footer contact link, assembled here rather than written in the HTML so basic scrapers don't find it.
 { const a = ['topdecktomtcg', 'gmail.com'].join('@');
