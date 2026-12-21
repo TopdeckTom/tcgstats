@@ -2371,6 +2371,9 @@ function render(S){
       }
       STACKS = {};
       const adds = d => (CAPD[d.n] || 0) > 0.005;
+      // marker: a circle for 1-2 characters, a pill that grows with the label for 3 or more (display #100 and up, ×10 stacks)
+      const pill = (mx, my, t) => t.length <= 2 ? `<circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r=".26"/>`
+        : (w => `<rect x="${(mx - w / 2).toFixed(2)}" y="${(my - 0.26).toFixed(2)}" width="${w.toFixed(2)}" height=".52" rx=".26"/>`)(0.3 + t.length * 0.2);
       for (const G of groups) {
         const list = G.list.sort((a, b) => b.d.y - a.d.y), stack = list.length > 1;      // top to bottom
         for (const s of list) { const [, , c, e] = s.pts.map(P);
@@ -2379,13 +2382,13 @@ function render(S){
         const ns = list.map(s => s.d.n), cls = list.some(s => adds(s.d)) ? '' : ' nohelp';
         if (!stack) { const d = list[0].d, tip = `#${d.n} ${d.label} · ${d.filled}/${d.slots.length} filled · ${money(d.value)}`;
           g += `<g class="mapd${cls}" data-n="${d.n}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title>`
-            + `<polygon class="hit" points="${poly(list[0].pts)}"/><g class="num"><circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r=".26"/><text x="${mx.toFixed(2)}" y="${my.toFixed(2)}">${d.n}</text></g></g>`;
+            + `<polygon class="hit" points="${poly(list[0].pts)}"/><g class="num">${pill(mx, my, String(d.n))}<text x="${mx.toFixed(2)}" y="${my.toFixed(2)}">${d.n}</text></g></g>`;
           continue; }
         const key = ns.join('-'); STACKS[key] = list.map(s => s.d);
         const tip = `${list.length} stacked here, top to bottom: ` + list.map(s => '#' + s.d.n).join(', ');
-        const label = `×${list.length}`, w = 0.3 + label.length * 0.2;
+        const label = `×${list.length}`;
         g += `<g class="mapd stack${cls}" data-stack="${key}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title>`
-          + `<polygon class="hit" points="${poly(list[0].pts)}"/><g class="num"><rect x="${(mx - w / 2).toFixed(2)}" y="${(my - 0.26).toFixed(2)}" width="${w.toFixed(2)}" height=".52" rx=".26"/><text x="${mx.toFixed(2)}" y="${my.toFixed(2)}">${label}</text></g></g>`;
+          + `<polygon class="hit" points="${poly(list[0].pts)}"/><g class="num">${pill(mx, my, label)}<text x="${mx.toFixed(2)}" y="${my.toFixed(2)}">${label}</text></g></g>`;
       }
       const svg = $('dsp-map'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.maxHeight = wide ? '' : '80vh'; svg.innerHTML = g;
       const boxed = DS.filter(d => d.boxed).length, nf = furn.filter(f => f.kind !== 'deco').length, nd = furn.filter(f => f.kind === 'deco').length;
