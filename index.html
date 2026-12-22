@@ -325,7 +325,6 @@ dialog::backdrop{background:rgba(10,6,22,.7);backdrop-filter:blur(3px)}
 .newdot[hidden]{display:none}
 #btn-news .caret{font-size:.75em;opacity:.8;display:inline-block}
 #btn-news[aria-expanded="true"] .caret{transform:rotate(180deg)}
-footer .news-link{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .dlg .big{display:grid;gap:10px;justify-items:center;align-content:start}
 .vstrip{display:grid;grid-template-columns:repeat(6,auto);gap:8px;justify-content:start}
 .vstrip button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;font:700 .64rem var(--sans);color:var(--ink-2);padding:3px;border-radius:8px;border:2px solid transparent}
@@ -348,6 +347,7 @@ footer .news-link{background:none;border:0;padding:0;font:inherit;color:inherit;
 .worker.off .wbadge{background:var(--surface);color:var(--muted)}
 .worker .wstats,.worker .wjob{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .worker .wstats,.worker .wjob{grid-template-columns:repeat(3,minmax(0,1fr))}
+.worker .wjob{margin-top:-8px}
 
 .worker .wstats>div,.worker .wjob>div{background:var(--surface);padding:7px 9px;display:grid;gap:2px;min-width:0;align-content:start}
 .worker .wstats span,.worker .wjob span{font-size:.68rem;color:var(--muted);font-weight:600}
@@ -1010,7 +1010,6 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
     <!-- Contact line. The address is put together by script when the page loads (see render.js) so it
          isn't sitting in the page source for spam bots to collect; visitors still see a normal email link. -->
     <span class="contact" id="contact">Feedback or found an issue? Email us.</span>
-    <span><button class="news-link" type="button" data-news>What's new</button></span>
     <span>Unofficial fan tool for TCG Card Shop Simulator, inspired by <a href="https://tcgcardshopsim.pythonanywhere.com/" target="_blank" rel="noopener">Koala</a> and <a href="https://tcgsavereader.pythonanywhere.com/" target="_blank" rel="noopener">Magrave</a>'s work.</span>
     <span>Not affiliated with OPNeon Games - all game art and data &copy; OPNeon Games.</span>
   </footer>
@@ -1600,7 +1599,6 @@ function wireImport(){
   btn.addEventListener('click', () => show(pop.hidden));
   document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#news-menu')) show(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { show(false); btn.focus(); } });
-  document.querySelectorAll('[data-news]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); scrollTo({top: 0, behavior: 'smooth'}); show(true); }));
 }
 
 
