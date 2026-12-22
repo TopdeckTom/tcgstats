@@ -138,7 +138,7 @@ img{display:block}
 details code{font:.78rem var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
 .ledger td{padding:5px 8px;white-space:normal}
 code{overflow-wrap:anywhere}
-.tc-in{margin:0 0 14px}.tc-in label{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--ink-2)}.tc-in input{width:9.5em}
+#af-panel>*{min-width:0}.af-in label{min-width:0}.af-in select{min-width:0;max-width:100%;width:22em}@media(max-width:520px){.af-in label{width:100%}.af-in select,.af-in input{flex:1;width:auto;min-width:0}#af-tbl td,#af-panel th{font-size:.8rem;padding-left:5px;padding-right:5px}#af-panel th{letter-spacing:0;white-space:normal}}#af-tbl td{white-space:normal}#af-tbl .grp td{font-size:.75rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;padding-top:12px}.af-res{margin:0 0 14px;grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.af-res{grid-template-columns:repeat(2,minmax(0,1fr))}}.af-res .s{font-size:.75rem;color:var(--muted)}#af-tbl .total td{font-weight:700;border-top:1px solid var(--border)}#af-tbl small{display:block;color:var(--ink-2);font-weight:400}.tc-in{margin:0 0 14px}.tc-in label{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--ink-2)}.tc-in input{width:9.5em}
 .tc-out{align-items:start}
 .tc-out td:first-child{white-space:normal}
 .tc-out tr.mix td{border-top:2px solid var(--border)}
@@ -581,7 +581,8 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <button class="btn" id="btn-news" type="button" aria-expanded="false" aria-controls="news">What's new<span class="newdot" id="news-dot" hidden></span><span aria-hidden="true" class="caret">▾</span></button>
         <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
           <div class="news">
-          <section data-id="2026-12-22"><h3>December 22, 2026</h3><ul>
+          <section data-id="2026-12-22b"><h3>December 22, 2026</h3><ul>
+            <li><b>Shop</b> - new "Can a customer afford it?" calculator. Pick a card on your displays or type a price to see the chance a customer's wallet covers it, the chance they like your price, both together and the average wait. Also shows every wallet tier, with the smallest, average and biggest collector wallets.</li>
             <li><b>Tidier layout</b> - stat boxes and Home cards line up in one grid, panels side by side end at the same height, and binder captions no longer push long values onto an extra line.</li>
             <li><b>Staff</b> - cleaner worker cards: pay, walk speed, when they go home and bonuses (one dot per bonus given) at a glance, and short notes on skills, bonuses and going home above the cards.</li>
           </ul></section>
@@ -904,6 +905,17 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
           <div class="tbl"><table><thead><tr><th>Customer</th><th class="n">Chance</th><th class="n">Wallet range</th></tr></thead><tbody id="wallet"></tbody></table></div>
         </section>
       </div>
+      <section class="panel" id="af-panel">
+        <div class="panel-head"><div><h2>Can a customer afford it? <span class="info" tabindex="0" id="af-tip" data-tip="">i</span></h2><p class="sub" id="af-sub"></p></div></div>
+        <div class="filters tc-in af-in">
+          <label>Card <select id="af-card"></select></label>
+          <label>Your price <input type="number" id="af-price" min="0" step="0.01" inputmode="decimal"></label>
+          <label>Market price <input type="number" id="af-mkt" min="0" step="0.01" inputmode="decimal"></label>
+        </div>
+        <div class="mini af-res" id="af-res"></div>
+        <div class="tbl"><table><thead><tr><th>Customer</th><th class="n">Share of all</th><th class="n">Wallet up to</th><th class="n">Can afford</th></tr></thead><tbody id="af-tbl"></tbody></table>
+          <p class="sub" id="af-note" style="margin-top:8px"></p></div>
+      </section>
     </div>
 
     <!-- card displays: each display drawn in its in-game layout (slot positions read from the game's prefabs) -->
@@ -2344,6 +2356,57 @@ function render(S){
         || '<tr><td class="dim">No reviews yet.</td></tr>';
     }
     showRows('reviews', revRows, 6, 2, 'No reviews yet.');
+  }
+  // ---------- can a customer afford it? Wallets as CustomerManager.GetCustomerMaxMoney rolls them; the shelf check is
+  // Customer.TakeCardFromShelf: bag total + price must be at or under the wallet, and a 0-99 roll under the sale chance.
+  // Idea and first version of the math: theWatchingShadow's wallet sheet.
+  {
+    const Wl = S.wallet, M = Wl.base, q = 1 / Wl.bonusOdds;
+    const h = (S.history || []).filter(r => r.customerVisited > 0), perDay = h.length ? sum(h, r => r.customerVisited) / h.length : 0;
+    const TIERS = [['Regular', .95, 20, 1], ['Rich', .047, 40, 2], ['Very rich', .003, 300, 4]];
+    // wallet = Random.Range(min, k x cap) as a decimal, so every amount in between is equally likely
+    const cover = (P, lo, hi) => hi <= P ? 0 : P <= lo ? 1 : (hi - P) / (hi - lo);
+    // collectors: cap + every whole dollar from 50,000 to 999,999 equally likely, then x k
+    const coverCol = (P, lo, k) => { let s = 0; for (let C = 50000; C < 1000000; C++) s += cover(P, lo, k * (M + C)); return s / 950000; };
+    const pf = p => { const v = p * 100; return v <= 0 ? '0%' : v >= 99.95 ? '100%' : v >= 10 ? v.toFixed(1) + '%' : v >= 0.1 ? v.toFixed(2) + '%' : v >= 0.001 ? v.toFixed(3) + '%' : 'under 0.001%'; };
+    const pt = p => +(p * 100).toFixed(3) + '%';   // plain odds without padding zeros: 95%, 4.7%, 0.3%
+    const oneIn = p => p > 0 ? `1 in ${1 / p >= 10 ? n0(1 / p) : (1 / p).toFixed(1)} customers` : 'no customer can';
+    // cards on your displays, one line per card and grade, priced like the game: your set price (or market if unset)
+    const pick = new Map();
+    for (const d of S.displays || []) for (const c of d.slots || []) {
+      if (!c || c.unknown) continue; const key = c.set + '|' + c.i + '|' + (c.grade || 0); if (pick.has(key)) continue;
+      let price = 0, mkt = 0, label = cardLabel(c.set, c.i);
+      if (c.grade) { const g = S.graded.find(x => x.set === c.set && x.i === c.i && x.grade === c.grade); const s = SETS_IN.find(x => x.id === c.set);
+        mkt = g ? g.value || 0 : 0; price = s && s.gradedSet[c.i] ? s.gradedSet[c.i][c.grade - 1] || 0 : 0; label += ' · Grade ' + c.grade; }
+      else { const cc = card(c.set, c.i) || {}; mkt = cc.price || 0; price = cc.mine || 0; }
+      pick.set(key, {label, price: price || mkt, mkt});
+    }
+    const list = [...pick.values()].filter(c => c.price > 0).sort((a, b) => b.price - a.price).slice(0, 60);
+    $('af-card').innerHTML = '<option value="">Type your own price</option>' + list.map((c, k) => `<option value="${k}">${esc(c.label)} · ${unit(c.price)}</option>`).join('');
+    $('af-sub').textContent = `${perDay ? `About ${n0(perDay)} customers a day · ` : ''}base cap ${money(M)} · 1 in ${Wl.bonusOdds} is a collector`;
+    $('af-tip').dataset.tip = `Pick a card on your displays or type a price. Every customer gets a random wallet when they walk in: anything between the minimum and their cap is equally likely, and collectors add $50,000 to $999,999 to the cap first. When they pick a card up, the game checks that the card plus everything already in their bag fits in the wallet, then rolls the sale chance for your markup. Worked out from the game code (CustomerManager.GetCustomerMaxMoney and Customer.TakeCardFromShelf).`;
+    $('af-note').textContent = 'Best case: this is for a customer with nothing in their bag yet. A card is only picked up if it fits in what is left of the wallet (bag total + card price), so anything already in the bag lowers the odds. Items work differently - the game only stops a customer taking more once they have hit their wallet, so the last item can take them over it. The customer also has to want to look at cards and choose this one.';
+    const draw = () => {
+      const P = Math.max(0, +$('af-price').value || 0), mk = Math.max(0, +$('af-mkt').value || 0);
+      const rows = []; let afford = 0;
+      for (const [name, p, lo, k] of TIERS) { const a = cover(P, lo, k * M); rows.push({name, tier: pt(p), share: (1 - q) * p, cap: money(k * M), a}); }
+      for (const [name, p, lo, k] of TIERS) { const a = coverCol(P, lo, k);
+        rows.push({name, tier: pt(p), col: true, share: q * p, cap: `${money(k * (M + 50000))} to ${money(k * (M + 999999))}<small>average ${money(k * (M + 524999.5))}</small>`, a}); }
+      for (const r of rows) afford += r.share * r.a;
+      const like = mk > 0 ? saleChance(P, mk) / 100 : null, m = mk > 0 ? saleMarkup(P, mk) : 0, both = like == null ? null : afford * like;
+      const days = both > 0 && perDay ? 1 / both / perDay : 0;
+      const tile = (v, l, s) => `<div><span class="v">${v}</span><span class="l">${l}</span><span class="s">${s}</span></div>`;
+      $('af-res').innerHTML = tile(pf(afford), 'wallet big enough', oneIn(afford))
+        + tile(like == null ? '—' : pf(like), 'happy with the price', like == null ? 'add a market price' : m === 0 ? 'at market price' : `counts as ${m > 0 ? '+' : '−'}${Math.abs(m)}% vs market`)
+        + tile(both == null ? '—' : pf(both), 'both', both == null ? '' : oneIn(both))
+        + tile(!both ? '—' : days >= 10 ? `${n0(days)} days` : `${days.toFixed(1)} days`, 'average wait', !both ? (both === 0 ? 'never at this price' : '') : perDay ? `at ${n0(perDay)} customers a day` : 'no daily reports yet');
+      $('af-tbl').innerHTML = rows.map(r => `${r.name === 'Regular' ? `<tr class="grp"><td colspan="4">${r.col ? `Collectors - 1 in ${Wl.bonusOdds} customers (${pt(q)}), cap + $50,000 to $999,999` : `Everyone else - ${pt(1 - q)} of customers`}</td></tr>` : ''}<tr><td>${r.name} <span class="dim">${r.tier}</span></td><td class="n">${pf(r.share)}</td><td class="n">${r.cap}</td><td class="n">${pf(r.a)}</td></tr>`).join('')
+        + `<tr class="total"><td>All customers</td><td class="n">100%</td><td></td><td class="n">${pf(afford)}</td></tr>`;
+    };
+    const fill = () => { const c = list[+$('af-card').value]; if (c) { $('af-price').value = r2(c.price); $('af-mkt').value = r2(c.mkt); } draw(); };
+    $('af-card').onchange = fill;
+    $('af-price').oninput = $('af-mkt').oninput = () => { $('af-card').value = ''; draw(); };
+    if (list.length) { $('af-card').value = '0'; fill(); } else { $('af-price').value = M * 4; $('af-mkt').value = M * 4; draw(); }
   }
 
   // ---------- openers & stock ----------
