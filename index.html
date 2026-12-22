@@ -990,7 +990,7 @@ function walletKDist(fee, lo, hi, out, w) {
 }
 function tourneyChance(t, act) {
   const p = tourneyParts(t), fixed = p.rating + p.stat + p.markup + p.bigFee + p.size + p.pool + act;
-  // wallet: 95% Regular 20..cap, 4.7% Rich 40..2x, 0.3% Very rich 300..4x; collectors add 50k-1M to the cap first
+  // wallet: 95% Regular 20..cap, 4.7% Rich 40..2x, 0.3% Very rich 300..4x; collectors add 50,000-999,999 (int Random.Range, max exclusive) to the cap first
   const K = new Array(21).fill(0), q = 1 / t.odds, tiers = [[0.95, 20, 1], [0.047, 40, 2], [0.003, 300, 4]];
   for (const [pt, lo, m] of tiers) {
     walletKDist(t.fee, lo, m * t.cap, K, pt * (1 - q));
@@ -1726,6 +1726,14 @@ let printFull = false;
 addEventListener('beforeprint', () => fillReport({full: printFull}));
 addEventListener('afterprint', () => { printFull = false; });
 
+// next +1 from Lot A expansions (EvaluateMaxCustomerCount: 1.25 per step, steps after 0, 1, 3, 6, 10... expansions, rounded at the end)
+function nextRoomTip(C, rooms) {
+  for (let R = rooms + 1; R < 60; R++) {
+    if (Math.min(Math.max(CAP_BASE + capacityParts(R, 0).a + C.b, 3), 30) <= C.base) continue;
+    return R <= 30 ? `Next +1 at ${R} expansion${R === 1 ? "" : "s"}.` : `No more from expansions: the next +1 would need ${R} and Lot A stops at 30.`;
+  }
+  return 'Already at the 30 cap for shop size and level.';
+}
 // ================= dashboard =================
 let CUR = null;
 const EXPANDED = new Set();
@@ -1849,7 +1857,7 @@ function render(S){
       $('cap-sub').textContent = `customers in the shop at once · ${C.rush} walk in at opening`;
       const diyList = Object.entries(C.diyItems).map(([t, n]) => `${n}× ${on[t] || 'type ' + t}`).join(', ');
       $('cap').innerHTML = line('Starting capacity', '+' + CAP_BASE)
-        + line(`Shop A expansions (${S.rooms})`, '+' + C.a, 'Lot B expansions don\'t add capacity. Each step needs more expansions than the last.')
+        + line(`Shop A expansions (${S.rooms})`, '+' + C.a, 'Lot B expansions don\'t add capacity. Each step needs more expansions than the last. ' + nextRoomTip(C, S.rooms))
         + line(`Shop level (${S.level})`, '+' + C.b, C.nextLvl ? `Next +1 at level ${C.nextLvl}.` : 'Already at the 30 cap for shop size and level.')
         + (C.baseCapped ? line('Capped at 30', '30', 'Shop size and level stop adding past 30. Only decorations go higher.', 'sum') : line('Base', C.base, '', 'sum'))
         + line(`Decorations placed (${C.decoCount})`, '+' + f2(C.decoQty), '+1 for every 20 items from the Deco app (posters, statues, signs, plants), up to +5. Walls, floors and ceilings don\'t count.')
@@ -2069,10 +2077,10 @@ function render(S){
   {
     const Wl = S.wallet, seenMax = Math.max(0, ...Wl.seen);
     $('wal-sub').textContent = `Base cap ${money(Wl.base)}${Wl.base >= 30000 ? ' (game maximum)' : ''}`;
-    $('wal-tip').dataset.tip = `Each customer draws a random wallet up to their cap. At your shop size about 1 customer in ${Wl.bonusOdds} is a collector with a $50,000-$1,000,000 bonus, so a single card above ${money(Wl.base * 4)} usually needs a collector (or a tournament).${seenMax ? ' Richest customer in the save right now: ' + money(seenMax) + '.' : ''} Formula as decoded by Magrave from the game code.`;
+    $('wal-tip').dataset.tip = `Each customer draws a random wallet up to their cap. At your shop size about 1 customer in ${Wl.bonusOdds} is a collector with a $50,000-$999,999 bonus, so a single card above ${money(Wl.base * 4)} usually needs a collector (or a tournament).${seenMax ? ' Richest customer in the save right now: ' + money(seenMax) + '.' : ''} Formula as decoded by Magrave from the game code.`;
     // Tiers, odds and minimums as on the game wiki's Mechanics and Formulas page (95.0 + 4.7 + 0.3 = 100)
     $('wallet').innerHTML = [['Regular', '95.0%', 20, Wl.base], ['Rich', '4.7%', 40, Wl.base * 2], ['Very rich', '0.3%', 300, Wl.base * 4]].map(([k, p, lo, v]) => `<tr><td>${k}</td><td class="n">${p}</td><td class="n">${money(lo)} - <b>${money(v)}</b></td></tr>`).join('')
-      + `<tr class="collector"><td>Collector <span class="info" tabindex="0" data-tip="On top of the roll above, about 1 customer in ${Wl.bonusOdds} gets an extra $50,000 to $1,000,000 added to their wallet cap. The bonus goes in before the Rich (×2) and Very rich (×4) multiplier, so a Very rich collector can carry up to ${money((Wl.base + 1000000) * 4)}. The odds start at 1 in 500 and improve by 10 for every Lot A or Lot B expansion and by 1 per shop level, down to 1 in 50 at best. These are the customers who can buy your big cards.">i</span></td><td class="n">${(100 / Wl.bonusOdds).toFixed(2)}%</td><td class="n">+${money(50000)} - <b>+${money(1000000)}</b></td></tr>`;
+      + `<tr class="collector"><td>Collector <span class="info" tabindex="0" data-tip="On top of the roll above, about 1 customer in ${Wl.bonusOdds} gets an extra $50,000 to $999,999 added to their wallet cap. The bonus goes in before the Rich (×2) and Very rich (×4) multiplier, so a Very rich collector can carry up to ${money((Wl.base + 999999) * 4)}. The odds start at 1 in 500 and improve by 10 for every Lot A or Lot B expansion and by 1 per shop level, down to 1 in 50 at best. These are the customers who can buy your big cards.">i</span></td><td class="n">${(100 / Wl.bonusOdds).toFixed(2)}%</td><td class="n">+${money(50000)} - <b>+${money(999999)}</b></td></tr>`;
     $('rating').textContent = (S.rating || 0).toFixed(2); $('ratestars').innerHTML = starRow(S.rating, 22);
     const nRev = S.reviews.length;
     $('rev-sub').textContent = nRev ? `Rating from the last ${nRev} reviews, like the phone app · lifetime average ${(S.ratingLife || 0).toFixed(2)} over ${n0(S.reviewCount)} reviews` : 'No reviews yet';
