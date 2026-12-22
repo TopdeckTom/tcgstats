@@ -123,11 +123,15 @@ img{display:block}
 .panel-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .panel-head h2{display:flex;align-items:center;gap:8px}
 .panel-head h2:has(.ico.lg){gap:12px;margin-bottom:10px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:20px;align-items:start}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;align-items:start}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;box-shadow:var(--shadow)}
-.kpi .ico{grid-row:span 3;width:42px;height:42px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:20px;align-items:stretch}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;align-items:stretch}
+/* KPI tiles and the Home attention cards share one 4-column grid so their edges line up */
+.kpis,.attn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.kpis,.attn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.kpis,.attn{grid-template-columns:minmax(0,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr;gap:2px 12px;align-items:start;align-content:start;box-shadow:var(--shadow)}
+.kpi .ico{grid-row:1 / span 2;align-self:center;width:42px;height:42px}
+.kpi .l,.kpi .v,.kpi .s{grid-column:2}
 .kpi .l{font:700 .7rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .kpi .v{font:700 1.45rem/1.15 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .kpi .s{font-size:.78rem;color:var(--ink-2)}
@@ -161,14 +165,14 @@ tr.collector td{border-top:1px dashed var(--border)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
 /* attention cards */
-.attn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media (max-width:900px){.attn{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.attn{grid-template-columns:1fr}}
 :root:not([data-theme="dark"]) .ico,:root:not([data-theme="dark"]) .pimg{filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
-.attn button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.attn button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:2px 12px;align-items:start;align-content:start;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
 .attn button:hover{border-color:var(--accent)}
 .attn button:focus-visible{outline:2px solid var(--accent)}
-.attn .ico{grid-row:span 2;width:40px;height:40px}
+.attn .ico{grid-row:1 / span 2;align-self:center;width:40px;height:40px}
+.attn b,.attn span{grid-column:2}
 .attn b{font-size:1.02rem}
 .attn span{font-size:.8rem;color:var(--ink-2)}
 .attn button.ok{border-left-color:var(--c1)}
@@ -578,6 +582,7 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
           <div class="news">
           <section data-id="2026-12-22"><h3>December 22, 2026</h3><ul>
+            <li><b>Tidier layout</b> - stat boxes and Home cards line up in one grid, panels side by side end at the same height, and binder captions no longer push long values onto an extra line.</li>
             <li><b>Staff</b> - cleaner worker cards: pay, walk speed, when they go home and bonuses (one dot per bonus given) at a glance, and short notes on skills, bonuses and going home above the cards.</li>
           </ul></section>
           <section data-id="2026-12-21"><h3>December 21, 2026</h3><ul>
@@ -2048,15 +2053,15 @@ function render(S){
   const lifeNet = net(L);
   $('kpis').innerHTML = kpiHTML('u/cash', 'Cash', money(S.coins), 'money on hand')
     + kpiHTML('u/cards', 'Collection value', money(collValue), `${short(collCopies)} cards in your binder`)
-    + (S.history.length ? kpiHTML('u/levelup', 'Avg. profit / day', money(avg), `on ${money(avgRev)} revenue · last ${S.history.length} days`)
+    + (S.history.length ? kpiHTML('u/levelup', 'Avg. profit / day', money(avg), `${money(avgRev)} revenue · ${S.history.length} days`)
         : kpiHTML('u/levelup', 'Avg. profit / day', '—', 'no finished days in this save yet'))
-    + kpiHTML('u/ranking', 'Lifetime net', money(lifeNet), `${money(rev(L))} revenue since opening`);
+    + kpiHTML('u/ranking', 'Lifetime net', money(lifeNet), `${money(rev(L))} total revenue`);
   {
     const missing = CARDS.filter(c => !c.n && SET_DEF[c.set].kind !== 'other');
     const T = S.tournament, achLeft = GAME.ach.length - sum(S.ach.slice(0, GAME.ach.length));
     const items = [
-      {go: () => goTo('cards', {cview: 'missing'}), icon: 'u/cards', ok: !missing.length, t: missing.length ? `${missing.length} cards missing` : 'Every card collected', s: missing.length ? `${money(sum(missing, c => c.price))} to buy them all at market value` : 'Across all opened sets'},
-      S.capacity && {go: () => goTo('store'), icon: 'a/ExpandShop', t: `Store capacity ${S.capacity.max}`, s: `${S.capacity.rush} walk in at opening · see what adds to it on the Shop tab`},
+      {go: () => goTo('cards', {cview: 'missing'}), icon: 'u/cards', ok: !missing.length, t: missing.length ? `${missing.length} cards missing` : 'Every card collected', s: missing.length ? `${money(sum(missing, c => c.price))} at market value` : 'Across all opened sets'},
+      S.capacity && {go: () => goTo('store'), icon: 'a/ExpandShop', t: `Store capacity ${S.capacity.max}`, s: `${S.capacity.rush} walk in at opening`},
       T.hosting && {go: () => goTo('tourney'), icon: 'a/HostTournament', t: `Tournament: ${T.signed} / ${T.maxPlayers} signed up`, s: `${money(T.fee)} entry · ${money(T.value)} prize pool`},
       {go: () => goTo('records'), icon: 'u/ranking', ok: !achLeft, t: achLeft ? `${achLeft} achievement${achLeft > 1 ? 's' : ''} left` : 'All achievements done', s: `${GAME.ach.length - achLeft} of ${GAME.ach.length} unlocked`},
       // openers card last: only shown when openers are holding cards
@@ -2169,7 +2174,7 @@ function render(S){
     $('binder-title').textContent = `${setName(curSet)} binder · ${rows.length} monsters`;
     const pips = cells => `<span class="pips${p === 2 ? ' two' : ''}">${(p === 2 ? cells : [...cells.slice(0, 6), ...cells.slice(6)]).map(c => `<i class="${c.foil ? 'f' : ''}${c.n ? '' : ' x'}" title="${esc(variant(c))}: ${c.n ? n0(c.n) : 'missing'}"></i>`).join('')}</span>`;
     $('binder').innerHTML = rows.map(x => `<button class="bslot" data-r="${x.r}">${cardHTML(curSet, x.shown.i, {w: 118, qty: x.shown.n, missing: !x.shown.n})}
-      <span class="cap">${esc(x.m.name)}<small>#${x.m.mt} · ${x.have}/${p} · ${money(x.value)}</small></span>${pips(x.cells)}</button>`).join('') || '<p class="sub">No monster matches.</p>';
+      <span class="cap">${esc(x.m.name)}<small>#${x.m.mt} · ${x.have}/${p}</small><small>${money(x.value)}</small></span>${pips(x.cells)}</button>`).join('') || '<p class="sub">No monster matches.</p>';
   }
   ['b-q', 'b-show', 'b-rar', 'b-el', 'b-state', 'b-sort'].forEach(id => $(id).oninput = drawBinder);
   $('binder').onclick = e => { const b = e.target.closest('.bslot'); if (b) openCard(curSet, +b.dataset.r); };
