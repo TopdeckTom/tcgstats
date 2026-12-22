@@ -8,6 +8,8 @@
 <meta property="og:title" content="TCG Stats - TCG Card Shop Simulator Save Viewer">
 <meta property="og:url" content="https://topdecktom.github.io/tcgstats/">
 <link rel="canonical" href="https://topdecktom.github.io/tcgstats/">
+<!-- Structured data: tells search engines this is a free web app (schema.org WebApplication) -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TCG Stats","url":"https://topdecktom.github.io/tcgstats/","description":"Free save viewer for TCG Card Shop Simulator: sales, pricing, card binder, graded cards, pack openers, shop map, displays, tournament and staff. Runs in your browser - your save is never uploaded.","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"about":{"@type":"VideoGame","name":"TCG Card Shop Simulator"}}</script>
 <meta property="og:description" content="Drop in your save to see sales, pricing, your card binder, graded cards and pack openers. Nothing is uploaded.">
 <!-- Link preview (Discord, Steam, social sites). preview.jpg sits next to index.html in the repo, 1200x630 -->
 <meta property="og:type" content="website">
@@ -355,6 +357,20 @@ footer .news-link{background:none;border:0;padding:0;font:inherit;color:inherit;
 .where{display:grid;gap:6px;min-width:0}
 .path{display:flex;gap:8px;align-items:center;min-width:0}
 .path code{flex:1;min-width:0;overflow-wrap:anywhere;font:.8rem var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:9px;padding:8px 10px;user-select:all}
+.about{display:grid;gap:12px;margin-top:10px}
+.about h2{margin:8px 0 0}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.feat>div{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.feat img{width:34px;height:34px;object-fit:contain;flex:none;margin-top:2px}
+.feat span{font-size:.84rem;color:var(--ink-2);line-height:1.4}
+.feat b{display:block;color:var(--ink);font-size:.92rem;margin-bottom:2px}
+.faq{display:grid;gap:8px}
+.faq details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0 14px}
+.faq summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent-ink);font-size:1.1rem;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{margin:0 0 12px;font-size:.86rem;line-height:1.5;color:var(--ink-2)}
 .drop{display:grid;place-items:center;gap:8px;text-align:center;border:2px dashed var(--border);border-radius:16px;padding:34px 22px;background:var(--surface)}
 .drop.over{border-color:var(--accent);background:var(--accent-soft)}
 .drop strong{font-size:1.05rem}
@@ -523,6 +539,8 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
           <div class="news">
           <section data-id="2026-12-21"><h3>December 21, 2026</h3><ul>
+            <li><b>Start page</b> - a quick tour of what each tab shows, and answers to common questions.</li>
+            <li><b>What's new</b> - this list, with a dot on the button when there's something you haven't seen.</li>
             <li><b>Link previews</b> - sharing the site in Discord or Steam now shows a preview image.</li>
             <li><b>Store capacity</b> - the Lot A expansions line now says when your next +1 comes, like shop level does.</li>
             <li><b>Customer wallets</b> - the collector bonus is $50,000 to $999,999. The game's roll never reaches $1,000,000.</li>
@@ -591,6 +609,32 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
       <button class="btn" id="btn-back" hidden>Back to current stats</button>
       <p class="status" id="st-go" aria-live="polite"></p>
     </div>
+    <!-- What it shows + FAQ: readable text for new visitors and for search engines (the dashboard is built by script,
+         so without this the start page has almost no words). Hidden with the rest of #import once a save is open. -->
+    <section class="about" aria-labelledby="about-h">
+      <h2 id="about-h">What it shows</h2>
+      <div class="feat">
+        <div><img data-asset="u/shop" alt=""><span><b>Home</b>Cash, profit per day, lifetime revenue, and what needs your attention.</span></div>
+        <div><img data-asset="u/cards" alt=""><span><b>Collection</b>Your card binder for every set, what's missing, and what it's all worth.</span></div>
+        <div><img data-asset="a/PriceCheck" alt=""><span><b>Pricing</b>Market prices, 30-day price lines, this week's hotlist and customer wallets.</span></div>
+        <div><img data-asset="a/Restock" alt=""><span><b>Openers &amp; stock</b>The best pulls sitting in your pack openers, what each opener produced, and cards outside the binder.</span></div>
+        <div><img data-asset="a/Grading" alt=""><span><b>Graded</b>Every graded card, sorted by grade, card number or value.</span></div>
+        <div><img data-asset="a/ExpandShop" alt=""><span><b>Shop</b>A top-down map of your shop and what adds to store capacity.</span></div>
+        <div><img data-asset="a/Furniture" alt=""><span><b>Displays</b>Every card display in its in-game layout, with duplicate and missing checks.</span></div>
+        <div><img data-asset="a/HostTournament" alt=""><span><b>Tournament</b>Prizes, sign-up chances and how fast your tournament fills.</span></div>
+        <div><img data-asset="a/Hiring" alt=""><span><b>Staff</b>Each worker's tasks, skill levels and XP to the next level.</span></div>
+        <div><img data-asset="u/ranking" alt=""><span><b>Records</b>Achievements, lifetime profit and loss, your records and daily reports.</span></div>
+      </div>
+      <h2>Questions</h2>
+      <div class="faq">
+        <details><summary>Is my save uploaded anywhere?</summary><p>No. Your browser reads the file on your own computer and nothing is sent anywhere. You can even save this page and use it offline.</p></details>
+        <details><summary>Does it change my save?</summary><p>No. The site only reads the file. Your game and your save stay exactly as they are.</p></details>
+        <details><summary>Where do I find my save file?</summary><p>Use the path above: copy it, paste it into a file window's address bar, and pick the newest save. Each save slot is its own file.</p></details>
+        <details><summary>Does it work with Steam Deck or PC Game Pass?</summary><p>Yes, both. Steam Deck and Linux saves are in the Steam Deck path above. PC Game Pass saves are compressed, and the site unzips them itself, so drop the file in as is. Xbox console saves can't be copied off the console, so they can't be opened here.</p></details>
+        <details><summary>How accurate are the numbers?</summary><p>They come straight from your save and match the game's own math, checked against the game's files. Card prices are the market prices stored in your save, so they're as fresh as your last save.</p></details>
+        <details><summary>Is this made by the game's developer?</summary><p>No, it's a free fan tool for TCG Card Shop Simulator. It's not affiliated with OPNeon Games. Found a bug or have an idea? The feedback email is at the bottom of the page.</p></details>
+      </div>
+    </section>
   </section>
 
   <!-- ============ dashboard ============ -->
