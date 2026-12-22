@@ -347,16 +347,15 @@ footer .news-link{background:none;border:0;padding:0;font:inherit;color:inherit;
 .worker .wbadge{font:700 .7rem var(--sans);padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
 .worker.off .wbadge{background:var(--surface);color:var(--muted)}
 .worker .wstats,.worker .wjob{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.worker .wstats{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,.75fr) minmax(0,1.35fr)}
-.worker .wjob{grid-template-columns:repeat(2,minmax(0,1fr))}
-.worker .wjob b{white-space:normal;line-height:1.25}
-.worker .wstats>div,.worker .wjob>div{background:var(--surface);padding:7px 9px;display:grid;gap:2px;min-width:0}
+.worker .wstats,.worker .wjob{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.worker .wstats>div,.worker .wjob>div{background:var(--surface);padding:7px 9px;display:grid;gap:2px;min-width:0;align-content:start}
 .worker .wstats span,.worker .wjob span{font-size:.68rem;color:var(--muted);font-weight:600}
 .worker .wstats b,.worker .wjob b{font-size:.84rem}
-.worker .wstats b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.worker .pips{display:flex;gap:4px;align-items:center;height:1.2em}
-.worker .wstats .pips span{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);background:none;flex:none}
-.worker .wstats .pips span.on{background:var(--accent);border-color:var(--accent)}
+.worker .wstats b,.worker .wjob b{line-height:1.25}
+.worker .pips{display:flex;gap:5px;align-items:center;height:1.2em}
+.worker .pips span{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted);background:none;flex:none}
+.worker .pips span.on{background:var(--accent);border-color:var(--accent)}
 .worker .wset{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:.8rem}
 .worker .wset dt{color:var(--muted);font-weight:600}
 .worker .wset dd{margin:0}
@@ -370,7 +369,7 @@ footer .news-link{background:none;border:0;padding:0;font:inherit;color:inherit;
 .worker .ws .bar{height:6px;border-radius:4px;background:var(--surface);overflow:hidden}
 .worker .ws .bar span{display:block;height:100%;border-radius:4px;background:var(--c3)}
 .worker .ws.max .bar span{background:var(--c1)}
-@media (max-width:560px){.worker{padding:13px}.worker .wstats{grid-template-columns:repeat(2,minmax(0,1fr))}.worker .ws{grid-template-columns:minmax(0,1fr) 40px 44px 40px 30px;gap:6px}}
+@media (max-width:560px){.worker{padding:13px}.worker .ws{grid-template-columns:minmax(0,1fr) 40px 44px 40px 30px;gap:6px}}
 
 /* achievements */
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px}
@@ -579,7 +578,7 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
           <div class="news">
           <section data-id="2026-12-22"><h3>December 22, 2026</h3><ul>
-            <li><b>Staff</b> - cleaner worker cards: pay, bonuses, walk speed and when they go home at a glance, and short notes on skills, bonuses and going home above the cards.</li>
+            <li><b>Staff</b> - cleaner worker cards: pay, walk speed, when they go home and bonuses (one dot per bonus given) at a glance, and short notes on skills, bonuses and going home above the cards.</li>
           </ul></section>
           <section data-id="2026-12-21"><h3>December 21, 2026</h3><ul>
             <li><b>Staff</b> - Zackery, Clark and Benji leave at 9 PM sharp, but one bonus makes them stay until the last customer leaves. Each worker now shows their bonuses and what they do: +1 level on every task per bonus (up to 3) and double XP.</li>
@@ -2775,8 +2774,8 @@ function render(S){
       const stat = (k, v, tip) => `<div${tip ? ` title="${esc(tip)}"` : ''}><span>${k}</span><b>${v}</b></div>`;
       const head = st => `<div class="whead">${img('u/w' + w.k, 'face')}<div class="wname"><h3>${esc(name)}</h3>
           <span>Checkout <b>${co}</b> · Restock <b>${rs}</b></span></div><span class="wbadge">${st}</span></div>`;
-      if (!w.hired) return `<div class="worker off">${head(`Level ${lvl}`)}
-        <div class="wstats">${stat('Pay', money(pay) + '/day')}${stat('Hire', money(fee))}${stat('Unlocks', 'Level ' + lvl)}${stat('Goes home', sharp ? '9 PM sharp' : 'Last customer')}</div></div>`;
+      if (!w.hired) return `<div class="worker off">${head(`Unlocks at ${lvl}`)}
+        <div class="wstats">${stat('Pay', money(pay) + '/day')}${stat('Hire', money(fee))}${stat('Goes home', sharp ? '9 PM sharp' : 'Last customer')}</div></div>`;
       // All six tasks, with the speed each one runs at (Worker.EvaluateTaskLevelStat): every level of that task
       // cuts the base time by 7% (floor 10%), bonus boosts count as extra levels.
       const boost = w.boosted ? w.boosts : 0, factor = lv => Math.max(0.1, 1 - 0.07 * (lv + boost)), secs = s => s.toFixed(2) + 's';
@@ -2798,8 +2797,8 @@ function render(S){
         w.noLabel && ['Shelves', 'Fills unlabeled shelves'],
       ].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
       return `<div class="worker">${head('Hired')}
-        <div class="wstats">${stat('Pay', money(pay) + '/day')}<div><span>Bonus</span>${pips}</div>${stat('Walk', walk.toFixed(2) + '×', 'Walking speed: grows a little with the average skill level')}${stat('Goes home', sharp && !boost ? '9 PM sharp' : 'Last customer', sharp ? (boost ? 'Stays because of the bonus (otherwise 9 PM sharp)' : 'One bonus makes them stay until the last customer leaves') : '')}</div>
-        <div class="wjob"><div><span>Primary</span><b>${esc(taskName(w.primary))}</b></div><div><span>Secondary</span><b>${esc(taskName(w.secondary))}</b></div></div>
+        <div class="wstats">${stat('Pay', money(pay) + '/day')}${stat('Walk', walk.toFixed(2) + '×', 'Walking speed: grows a little with the average skill level')}${stat('Goes home', sharp && !boost ? '9 PM sharp' : 'Last customer', sharp ? (boost ? 'Stays because of the bonus (otherwise 9 PM sharp)' : 'One bonus makes them stay until the last customer leaves') : '')}</div>
+        <div class="wjob"><div><span>Primary</span><b>${esc(taskName(w.primary))}</b></div><div><span>Secondary</span><b>${esc(taskName(w.secondary))}</b></div><div title="${boost} of 3 bonuses given"><span>Bonus</span>${pips}</div></div>
         <dl class="wset">${set}</dl>
         <div class="wskills"><div class="ws hd"><span>Skill</span><span></span><span>Level</span><span>Speed</span><span>Next</span></div>${skills}</div></div>`;
     }).join('') || '<p class="sub">This save has no worker data.</p>';
