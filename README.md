@@ -2,7 +2,7 @@
 
 **Live site: https://topdecktom.github.io/tcgstats/**
 
-A free stats viewer for **TCG Card Shop Simulator** (game version 1.0) saves. Drop in your save file to see:
+A stats viewer for **TCG Card Shop Simulator** (game version 1.0) saves. Drop in your save file to see:
 
 - **Home** - cash, collection value, profit per day, lifetime net, plus a "needs a look" list (products to re-price, cards missing, opener value, tournament sign-ups)
 - **Cards** - a visual binder for every set (Tetramon, Destiny, Ghost White/Black, Ascension) with every border and foil version, missing cards, your most valuable cards and price movers
@@ -24,7 +24,7 @@ Pick `savedGames_Release0.json` (or 1, 2, 3 for other slots).
 
 ## Credits
 
-- Unofficial fan tool, not affiliated with OPNeon Games. Card art, product art and game data © OPNeon Games, used with their permission. Free, nothing for sale.
+- Unofficial fan tool, not affiliated with OPNeon Games. Card art, product art and game data © OPNeon Games, used with their permission.
 - Built on the community save viewers by **Koala** (tcgcardshopsim.pythonanywhere.com) and **Magrave** (tcgsavereader.pythonanywhere.com). The customer wallet formula was decoded by Magrave.
 
 ## For maintainers
