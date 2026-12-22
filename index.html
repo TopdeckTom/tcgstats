@@ -562,6 +562,7 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
           <div class="news">
           <section data-id="2026-12-21"><h3>December 21, 2026</h3><ul>
+            <li><b>Staff</b> - Zackery, Clark and Benji leave at 9 PM sharp, but one bonus makes them stay until the last customer leaves. Each worker now shows their bonuses and what they do: +1 level on every task per bonus (up to 3) and double XP.</li>
             <li><b>Colors</b> - new button in the top bar: Default, a red/green colorblind friendly set, or pick your own. Your choice is saved for next time.</li>
             <li><b>Start page</b> - a quick tour of what each tab shows, and answers to common questions.</li>
             <li><b>What's new</b> - this list, with a dot on the button when there's something you haven't seen.</li>
@@ -2769,8 +2770,16 @@ function render(S){
         ['Item prices', `${markup(w.itemMul)}`, w.roundUp ? 'rounded up' : ''],
         ['Card prices', w.skipCard ? 'Not set' : markup(w.cardMul), w.skipCard ? 'leaves them alone' : [w.roundUpCard && 'rounded up', w.skipCardRestock && 'not while restocking'].filter(Boolean).join(', ')],
         w.noLabel && ['Shelves', 'Fills unlabeled', 'no price tag needed'],
-        w.boosts && ['Bonus boost', `${w.boosts}×`, ''],
-        ['Goes home', sharp ? '9 PM sharp' : 'After last customer', ''],
+        // Bonus (Worker.GiveSalaryBonus, from the worker's phone screen): costs one day's salary, up to 3. Each one counts as
+        // +1 level on every task (EvaluateTaskLevelStat), and any bonus doubles the XP they earn (AddExp adds it twice).
+        // It's kept in the save and lasts until the worker is fired.
+        ['Bonus', w.boosted ? `${w.boosts} of 3` : 'None', w.boosted ? `+${w.boosts} level${w.boosts === 1 ? '' : 's'} on every task, double XP` : `${money(pay)} each, up to 3: +1 level on every task, double XP`],
+        // Going home (Worker.OnDayEnded / CounterNextCustomer): workers whose data says goBackOnTime stop restocking the
+        // moment the day ends and leave the register once their own line is empty, even with customers still in the shop -
+        // unless they've had a bonus, which makes them work on until the last customer has left, like everyone else.
+        ['Goes home <span class="info" tabindex="0" data-tip="At 9 PM sharp means: they stop restocking the moment the day ends, and at the register they finish the line they have and then leave, even if customers are still shopping. Give them one bonus and they stay until the last customer has left, like the other workers.">i</span>',
+          sharp && !w.boosted ? '9 PM sharp' : 'After last customer',
+          sharp ? (w.boosted ? 'because of the bonus, otherwise 9 PM sharp' : 'one bonus makes them stay until the last customer leaves') : ''],
       ].filter(Boolean).map(([k, v, d]) => `<dt>${k}</dt><dd><b>${v}</b>${d ? ` <small>${d}</small>` : ''}</dd>`).join('');
       return `<div class="worker">${head}
         <div class="tags"><span>Primary <b>${esc(taskName(w.primary))}</b></span><span>Secondary <b>${esc(taskName(w.secondary))}</b></span><span>${nowLabel} <b>${esc(taskName(w.now))}</b></span><span>Walk <b>${walk.toFixed(2)}×</b></span></div>
