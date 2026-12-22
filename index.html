@@ -295,6 +295,19 @@ dialog{border:0;border-radius:18px;padding:0;background:var(--surface);color:var
 dialog::backdrop{background:rgba(10,6,22,.7);backdrop-filter:blur(3px)}
 .dlg{display:grid;grid-template-columns:auto 1fr;gap:22px;padding:22px;overflow:auto;max-height:92vh}
 .dlg .close{position:absolute;top:10px;right:12px}
+.news-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(480px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+@media (max-width:560px){.topbar{position:relative}#news-menu{position:static}.news-pop{left:0;right:0;width:auto}}
+.news{padding:2px 18px 14px;max-height:min(70vh,560px);overflow:auto}
+.news section{padding:12px 0 2px}
+.news section+section{border-top:1px solid var(--border)}
+.news h3{margin:0 0 4px;font-size:.88rem;color:var(--accent-ink)}
+.news ul{margin:0;padding-left:20px;line-height:1.45;font-size:.88rem}
+.news li{margin:4px 0}
+.newdot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.newdot[hidden]{display:none}
+#btn-news .caret{font-size:.75em;opacity:.8;display:inline-block}
+#btn-news[aria-expanded="true"] .caret{transform:rotate(180deg)}
+footer .news-link{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .dlg .big{display:grid;gap:10px;justify-items:center;align-content:start}
 .vstrip{display:grid;grid-template-columns:repeat(6,auto);gap:8px;justify-content:start}
 .vstrip button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;font:700 .64rem var(--sans);color:var(--ink-2);padding:3px;border-radius:8px;border:2px solid transparent}
@@ -502,8 +515,51 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
       <button class="btn" id="btn-anim" type="button" aria-pressed="true" title="Foil cards shimmer when you hover over them">Card animation: On</button>
       <!-- Label is set by setTheme() in render.js: it names the mode the button switches to -->
       <button class="btn" id="btn-theme" title="Switch to light mode">Light Mode</button>
+      <!-- What's new: a panel that drops down under its button, like Export (no dimmed backdrop, the page doesn't move).
+           Closes on a click elsewhere, Esc, or the button again. Newest <section> first; its data-id (date) drives the dot,
+           which shows until the panel has been opened since that update (csl-news-seen). Add a <section> at the top per update. -->
+      <div class="menu" id="news-menu">
+        <button class="btn" id="btn-news" type="button" aria-expanded="false" aria-controls="news">What's new<span class="newdot" id="news-dot" hidden></span><span aria-hidden="true" class="caret">▾</span></button>
+        <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
+          <div class="news">
+          <section data-id="2026-12-21"><h3>December 21, 2026</h3><ul>
+            <li><b>Link previews</b> - sharing the site in Discord or Steam now shows a preview image.</li>
+            <li><b>Store capacity</b> - the Lot A expansions line now says when your next +1 comes, like shop level does.</li>
+            <li><b>Customer wallets</b> - the collector bonus is $50,000 to $999,999. The game's roll never reaches $1,000,000.</li>
+          </ul></section>
+          <section data-id="2026-12-20"><h3>December 20, 2026</h3><ul>
+            <li><b>New Shop tab</b> - a top-down map of your whole shop from your save: walls, doors, furniture, decorations and displays at their in-game sizes. Turn layers on and off, use Show what helps to see what adds to store capacity, and tap anything to see what it adds. Store capacity and Customer wallets moved here too.</li>
+            <li><b>New Displays tab</b> - every card display drawn in its in-game layout, with duplicate and missing card checks, and an All / Display only / For sale only switch.</li>
+            <li><b>Card animation</b> - the on/off switch is now in the top bar, and your choice is remembered.</li>
+            <li><b>Price lines</b> - tap or hover the 30-day line to see the change. Its color is the 30-day trend, not the change vs base price.</li>
+            <li><b>Products</b> - countdown to when the hidden hotlist changes, sale XP for the newest items, and no restock price or margin for items you can't order.</li>
+            <li><b>Graded</b> - unique graded cards (card + grade) come first, with different cards underneath.</li>
+          </ul></section>
+          <section data-id="2026-12-19"><h3>December 19, 2026</h3><ul>
+            <li><b>PC Game Pass saves</b> now work. Drop the file in as is, no extracting needed.</li>
+            <li><b>Tournament calculator</b> - time to fill from your own shop's customers, and the best case for your current setup.</li>
+            <li><b>Store capacity, bills, reviews by type and collector odds</b> added.</li>
+            <li><b>Visits per day</b> and <b>worker XP to next level</b>.</li>
+            <li><b>Graded</b> - sort by best grade, card number or graded value, and card numbers in the CSV.</li>
+            <li><b>Fixes from developer feedback</b> - today's prices, licenses, portraits and staff speeds.</li>
+            <li>Info tips no longer get cut off, and on phones a tap keeps them open. Shorter PDF report.</li>
+          </ul></section>
+          <section data-id="2026-12-18"><h3>December 18, 2026</h3><ul>
+            <li><b>New Staff tab</b> - worker portraits, real task names and skill levels from the game files.</li>
+            <li><b>Sale chance</b> column, and numbers now match the game.</li>
+            <li><b>Icons</b> now match the in-game phone apps.</li>
+            <li><b>Export menu</b> - print or save a PDF report, or download it as a CSV.</li>
+            <li>Pricing shows market facts only. Links to the game on Steam, Discord and the wiki. Feedback email in the footer.</li>
+          </ul></section>
+          <section data-id="2026-12-17"><h3>December 17, 2026</h3><ul>
+            <li><b>First release.</b></li>
+          </ul></section>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
+
 
   <!-- ============ import ============ -->
   <section class="import" id="import">
@@ -862,6 +918,7 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
     <!-- Contact line. The address is put together by script when the page loads (see render.js) so it
          isn't sitting in the page source for spam bots to collect; visitors still see a normal email link. -->
     <span class="contact" id="contact">Feedback or found an issue? Email us.</span>
+    <span><button class="news-link" type="button" data-news>What's new</button></span>
     <span>Unofficial fan tool for TCG Card Shop Simulator, inspired by <a href="https://tcgcardshopsim.pythonanywhere.com/" target="_blank" rel="noopener">Koala</a> and <a href="https://tcgsavereader.pythonanywhere.com/" target="_blank" rel="noopener">Magrave</a>'s work.</span>
     <span>Not affiliated with OPNeon Games - all game art and data &copy; OPNeon Games.</span>
   </footer>
@@ -1437,6 +1494,21 @@ function wireImport(){
     catch (e) { const r = document.createRange(); r.selectNodeContents(code); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Press Ctrl+C'; }
     setTimeout(() => b.textContent = 'Copy', 2000);
   });
+}
+
+
+// What's new: drop-down panel under its button (like Export). The newest <section> is the latest update; the dot shows
+// until the panel has been opened since that update. Closes on a click outside it, Esc, or the button again.
+{
+  const pop = $('news'), btn = $('btn-news'), first = pop.querySelector('section[data-id]'), latest = first ? first.dataset.id : '';
+  let seen = null; try { seen = localStorage.getItem('csl-news-seen'); } catch (e) {}
+  $('news-dot').hidden = !latest || seen === latest;
+  const show = on => { pop.hidden = !on; btn.setAttribute('aria-expanded', on);
+    if (on) { pop.querySelector('.news').scrollTop = 0; $('news-dot').hidden = true; try { localStorage.setItem('csl-news-seen', latest); } catch (e) {} } };
+  btn.addEventListener('click', () => show(pop.hidden));
+  document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#news-menu')) show(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { show(false); btn.focus(); } });
+  document.querySelectorAll('[data-news]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); scrollTo({top: 0, behavior: 'smooth'}); show(true); }));
 }
 
 let STEP = 0;
