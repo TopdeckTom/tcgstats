@@ -2368,7 +2368,7 @@ function render(S){
     const cover = (P, lo, hi) => hi <= P ? 0 : P <= lo ? 1 : (hi - P) / (hi - lo);
     // collectors: cap + every whole dollar from 50,000 to 999,999 equally likely, then x k
     const coverCol = (P, lo, k) => { let s = 0; for (let C = 50000; C < 1000000; C++) s += cover(P, lo, k * (M + C)); return s / 950000; };
-    const pf = p => { const v = p * 100; return v <= 0 ? '0%' : v >= 99.95 ? '100%' : v >= 10 ? v.toFixed(1) + '%' : v >= 0.1 ? v.toFixed(2) + '%' : v >= 0.001 ? v.toFixed(3) + '%' : 'under 0.001%'; };
+    const pf = p => { const v = p * 100; return v <= 0 ? '0%' : v >= 99.95 ? '100%' : v >= 10 ? v.toFixed(1) + '%' : v >= 0.0001 ? +v.toPrecision(3) + '%' : 'under 0.0001%'; };   // 3 significant figures: 4.67%, 0.298%, 0.00163%
     const pt = p => +(p * 100).toFixed(3) + '%';   // plain odds without padding zeros: 95%, 4.7%, 0.3%
     const oneIn = p => p > 0 ? `1 in ${1 / p >= 10 ? n0(1 / p) : (1 / p).toFixed(1)} customers` : 'no customer can';
     // cards on your displays, one line per card and grade, priced like the game: your set price (or market if unset)
@@ -2395,11 +2395,12 @@ function render(S){
       for (const r of rows) afford += r.share * r.a;
       const like = mk > 0 ? saleChance(P, mk) / 100 : null, m = mk > 0 ? saleMarkup(P, mk) : 0, both = like == null ? null : afford * like;
       const days = both > 0 && perDay ? 1 / both / perDay : 0;
+      const dtxt = d => d >= 10 ? `${n0(d)} days` : `${d.toFixed(1)} days`;
       const tile = (v, l, s) => `<div><span class="v">${v}</span><span class="l">${l}</span><span class="s">${s}</span></div>`;
-      $('af-res').innerHTML = tile(pf(afford), 'wallet big enough', oneIn(afford))
+      $('af-res').innerHTML = tile(pf(afford), 'wallet big enough', oneIn(afford) + (afford > 0 && perDay ? ` · about ${dtxt(1 / afford / perDay)}` : ''))
         + tile(like == null ? '—' : pf(like), 'happy with the price', like == null ? 'add a market price' : m === 0 ? 'at market price' : `counts as ${m > 0 ? '+' : '−'}${Math.abs(m)}% vs market`)
         + tile(both == null ? '—' : pf(both), 'both', both == null ? '' : oneIn(both))
-        + tile(!both ? '—' : days >= 10 ? `${n0(days)} days` : `${days.toFixed(1)} days`, 'average wait', !both ? (both === 0 ? 'never at this price' : '') : perDay ? `at ${n0(perDay)} customers a day` : 'no daily reports yet');
+        + tile(!both ? '—' : dtxt(days), 'average wait for a sale', !both ? (both === 0 ? 'never at this price' : '') : perDay ? `at ${n0(perDay)} customers a day` : 'no daily reports yet');
       $('af-tbl').innerHTML = rows.map(r => `${r.name === 'Regular' ? `<tr class="grp"><td colspan="4">${r.col ? `Collectors - 1 in ${Wl.bonusOdds} customers (${pt(q)}), cap + $50,000 to $999,999` : `Everyone else - ${pt(1 - q)} of customers`}</td></tr>` : ''}<tr><td>${r.name} <span class="dim">${r.tier}</span></td><td class="n">${pf(r.share)}</td><td class="n">${r.cap}</td><td class="n">${pf(r.a)}</td></tr>`).join('')
         + `<tr class="total"><td>All customers</td><td class="n">100%</td><td></td><td class="n">${pf(afford)}</td></tr>`;
     };
