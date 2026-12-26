@@ -1101,13 +1101,13 @@ const setName = id => SET_DEF[id].name;
 function cardSource(set, rarity){
   // short: the tag under a missing card; text: the full name (CSV, group headings); order: where its group sorts
   const RW = ['Basic', 'Rare', 'Epic', 'Legendary'];
-  const P = (pack, box, short, order) => ({icon: 'p/' + pack, short, order, text: `${GAME.items[pack]} or ${GAME.items[box].replace(/^.* (Box)$/, '$1')}`,
+  const P = (pack, box, short, order, text) => ({icon: 'p/' + pack, short, order, text,
     title: `Comes from a ${GAME.items[pack]} - also sold as a ${GAME.items[box]}`});
-  if (set === 'tetramon' && rarity >= 0 && rarity <= 3) return P(rarity * 2, rarity * 2 + 1, RW[rarity], rarity);
-  if (set === 'destiny' && rarity >= 0 && rarity <= 3) return P(8 + rarity * 2, 9 + rarity * 2, RW[rarity], 4 + rarity);
-  if (set === 'ascension') return P(129, 130, 'Ascension', 8);
+  if (set === 'tetramon' && rarity >= 0 && rarity <= 3) return P(rarity * 2, rarity * 2 + 1, RW[rarity], rarity, `${RW[rarity]} Packs`);
+  if (set === 'destiny' && rarity >= 0 && rarity <= 3) return P(8 + rarity * 2, 9 + rarity * 2, RW[rarity], 4 + rarity, `Destiny ${RW[rarity]} Packs`);
+  if (set === 'ascension') return P(129, 130, 'Ascension', 8, 'Ascension Packs');
   if (set === 'ghost' || set === 'ghostblack')
-    return {icon: 'p/16', short: 'Any pack', order: 9, text: 'Ghost bonus - any Tetramon, Destiny or Ascension pack',
+    return {icon: 'p/16', short: 'Any pack', order: 9, text: 'Any Pack - Ghost bonus',
       title: 'Ghost cards are a bonus roll when a Tetramon, Destiny or Ascension pack is opened (by hand or in an auto opener): 1 in 1,000 for a Tetramon pack, 1 in 500 for a Destiny or Ascension pack, then 50/50 White or Black. Needs shop level 3 or higher.'};
   return null;
 }
