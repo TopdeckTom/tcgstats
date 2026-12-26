@@ -111,9 +111,9 @@ img{display:block}
 .chip b{font-weight:700;color:#ffd77a}
 
 /* ---------- tabs ---------- */
-.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0;background:var(--ground)}
-.tabs button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font:700 .9rem var(--sans);color:var(--ink-2);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px 6px 8px;cursor:pointer}
-.tabs button .ico{width:24px;height:24px}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:8px 0;background:var(--ground)}
+.tabs button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:700 .86rem var(--sans);color:var(--ink-2);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 11px 6px 7px;cursor:pointer}
+.tabs button .ico{width:22px;height:22px}
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-selected="true"]{background:linear-gradient(#ffd25a,#f5a400);border-color:#d98c00;color:#3a2400}
 .page{display:grid;gap:20px}
@@ -138,7 +138,7 @@ img{display:block}
 details code{font:.78rem var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
 .ledger td{padding:5px 8px;white-space:normal}
 code{overflow-wrap:anywhere}
-#af-panel>*{min-width:0}.af-in label{min-width:0}.af-in select{min-width:0;max-width:100%;width:22em}@media(max-width:520px){.af-in label{width:100%}.af-in select,.af-in input{flex:1;width:auto;min-width:0}#af-tbl td,#af-panel th{font-size:.8rem;padding-left:5px;padding-right:5px}#af-panel th{letter-spacing:0;white-space:normal}}#af-tbl td{white-space:normal}#af-tbl .grp td{font-size:.75rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;padding-top:12px}.af-res{margin:0 0 14px;grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.af-res{grid-template-columns:repeat(2,minmax(0,1fr))}}.af-res .s{font-size:.75rem;color:var(--muted)}#af-tbl .total td{font-weight:700;border-top:1px solid var(--border)}#af-tbl small{display:block;color:var(--ink-2);font-weight:400}.tc-in{margin:0 0 14px}.tc-in label{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--ink-2)}.tc-in input{width:9.5em}
+#af-panel>*{min-width:0}.af-in label{min-width:0}.af-in select{min-width:0;max-width:100%;width:22em}@media(max-width:520px){.af-in label{width:100%}.af-in select,.af-in input{flex:1;width:auto;min-width:0}#af-tbl td,#af-panel th{font-size:.8rem;padding-left:5px;padding-right:5px}#af-panel th{letter-spacing:0;white-space:normal}}#af-tbl td{white-space:normal}#af-tbl .grp td{font-size:.75rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;padding-top:12px}.af-res{margin:0 0 14px;grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.af-res{grid-template-columns:repeat(2,minmax(0,1fr))}}.af-res .s{font-size:.75rem;color:var(--muted)}#af-tbl .total td{font-weight:700;border-top:1px solid var(--border)}#af-tbl small{display:block;color:var(--ink-2);font-weight:400}.cmp-heads{display:grid;grid-template-columns:1fr auto 1fr;gap:10px 14px;align-items:center}.cmp-heads:empty{display:none}.cmp-head{display:grid;gap:3px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2,var(--surface));min-width:0}.cmp-head b{font-size:1.15rem}.cmp-head .tag{justify-self:start}.cmp-head .dim{overflow-wrap:anywhere}.cmp-arrow{font:700 1.1rem var(--sans);color:var(--muted)}.cmp-mode{grid-column:1/-1;margin:0}#cmp-body{display:grid;gap:20px}.cmp-cards td:first-child{white-space:normal}.cmp-cards th.n,.cmp-cards td.n{text-align:right}.cmp-tbl td:first-child{white-space:normal;min-width:9.5em}.cmp-tbl th{white-space:normal;vertical-align:bottom}#cmp-body>*{min-width:0}.cmp-tbl .cs{display:none}.cmp-days td.win{font-weight:700;color:var(--ink)}.cmp-days td.n:not(.win):not(.pos):not(.neg){color:var(--ink-2)}.cmp-days th.grp{text-align:center;border-bottom:1px solid var(--border)}.cmp-days .gap{border-left:1px solid var(--border)}.cmp-days td:first-child{min-width:0}.seg.cmp-dm{display:none}#missing .from{display:flex;align-items:center;justify-content:center;gap:4px;font-size:.74rem;color:var(--ink-2);line-height:1.2;cursor:help}#missing .from .pk{width:18px;height:18px;object-fit:contain;flex:none}.drop-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.cmp-fold{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}.cmp-fold>summary{cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:12px;list-style:none}.cmp-fold>summary::-webkit-details-marker{display:none}.cmp-fold>summary::before{content:'▸';font-size:1rem;color:var(--muted);transition:transform .15s}.cmp-fold[open]>summary::before{transform:rotate(90deg)}.cmp-fold>summary>span{display:grid;gap:2px}.cmp-fold>summary b{font-size:1.1rem}.cmp-fold-in{display:grid;gap:20px;padding:0 12px 12px}.cmp-tbl .ind{padding-left:14px;color:var(--ink-2)}.cmp-cc-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cmp-cc-ctl select{max-width:100%}.cmp-kpis{margin:0}@media(min-width:1001px){.kpis.cmp-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}.cmp-tbl .hs{display:none}.cmp-tbl th.n,.cmp-tbl td.n{text-align:right}@media(max-width:560px){.seg.cmp-dm{display:flex}.cmp-cards .mthumb{display:none}.cmp-tbl .ind{padding-left:8px}.cmp-tbl td.n{white-space:nowrap}.cmp-tbl th .hs{display:inline}.cmp-tbl th .hs+.hl,.cmp-tbl th .hl{display:none}.cmp-tbl th{overflow-wrap:normal}.cmp-days thead tr:first-child{display:none}.cmp-days .hs{display:inline}.cmp-days .hl{display:none}.cmp-days th.gap+th,.cmp-days td.gap+td{border-left:1px solid var(--border)}.cmp-days[data-m="0"] :is(.m1,.m2),.cmp-days[data-m="1"] :is(.m0,.m2),.cmp-days[data-m="2"] :is(.m0,.m1){display:none}.cmp-days th.grp{font-size:.7rem}.cmp-tbl th{letter-spacing:0}.cmp-days .dn{display:none}.cmp-days th.grp.gap,.cmp-days td.dn.gap+td{border-left:1px solid var(--border)}.cmp-tbl .cs{display:inline}.cmp-tbl .cf{display:none}.cmp-tbl td:first-child{min-width:0}.cmp-heads{grid-template-columns:1fr}.cmp-arrow{display:none}.cmp-tbl .pd{display:none}.cmp-tbl td,.cmp-tbl th{font-size:.76rem;padding-left:4px;padding-right:3px}}.tc-in{margin:0 0 14px}.tc-in label{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--ink-2)}.tc-in input{width:9.5em}
 .tc-out{align-items:start}
 .tc-out td:first-child{white-space:normal}
 .tc-out tr.mix td{border-top:2px solid var(--border)}
@@ -581,6 +581,11 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <button class="btn" id="btn-news" type="button" aria-expanded="false" aria-controls="news">What's new<span class="newdot" id="news-dot" hidden></span><span aria-hidden="true" class="caret">▾</span></button>
         <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
           <div class="news">
+          <section data-id="2026-12-26"><h3>December 26, 2026</h3><ul>
+            <li><b>Compare</b> - new tab: put two saves side by side. Use an older save of your shop to see exactly what you gained - card by card, by set and rarity, packs opened, cards owned and collection value - or a friend's save to see how you stack up. Shop, money and customer numbers, including day by day, are folded below. Pick or drop two saves at once, from the start page or the Compare tab.</li>
+            <li><b>Collection</b> - every missing card now says which pack or box it comes from (Tetramon and Destiny packs only hold cards of their own rarity, Ascension packs can give any Ascension card, and Ghost cards are a bonus roll in any pack - hover for the odds). Also in the Export CSV.</li>
+            <li><b>Shop</b> - the "Can a customer afford it?" calculator now shows 3 significant figures, says how long until someone who can afford the card walks in as well as the wait for a sale, and gives the chance a customer stops to look at cards.</li>
+          </ul></section>
           <section data-id="2026-12-22b"><h3>December 22, 2026</h3><ul>
             <li><b>Shop</b> - new "Can a customer afford it?" calculator. Pick a card on your displays or type a price to see the chance a customer's wallet covers it, the chance they like your price, both together and the average wait. Also shows every wallet tier, with the smallest, average and biggest collector wallets.</li>
             <li><b>Tidier layout</b> - stat boxes and Home cards line up in one grid, panels side by side end at the same height, and binder captions no longer push long values onto an extra line.</li>
@@ -651,9 +656,10 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
     </div>
     <div class="drop" id="drop">
       <div class="cards" id="drop-cards"></div>
-      <strong>Drop a save file anywhere on this page</strong><span class="sub">for example savedGames_Release0.json</span>
-      <button class="btn primary" id="btn-pick" type="button">Choose save file</button>
-      <input type="file" id="in-file" accept=".json,application/json" hidden>
+      <strong>Drop a save file anywhere on this page</strong><span class="sub">for example savedGames_Release0.json - or drop two saves at once to compare them</span>
+      <div class="drop-btns"><button class="btn primary" id="btn-pick" type="button">Choose save file</button><button class="btn" id="btn-pick2" type="button">Compare two saves</button></div>
+      <input type="file" id="in-file" accept=".json,application/json" multiple hidden>
+      <input type="file" id="in-two" accept=".json,application/json" multiple hidden>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="btn" id="btn-back" hidden>Back to current stats</button>
@@ -674,6 +680,7 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <div><img data-asset="a/HostTournament" alt=""><span><b>Tournament</b>Prizes, sign-up chances and how fast your tournament fills.</span></div>
         <div><img data-asset="a/Hiring" alt=""><span><b>Staff</b>Each worker's tasks, skill levels and XP to the next level.</span></div>
         <div><img data-asset="u/ranking" alt=""><span><b>Records</b>Achievements, lifetime profit and loss, your records and daily reports.</span></div>
+        <div><img data-asset="a/PhotoGallery" alt=""><span><b>Compare</b>Two saves side by side: cards gained, packs opened and collection value, old save vs new or against a friend's shop.</span></div>
       </div>
       <h2>Questions</h2>
       <div class="faq">
@@ -706,6 +713,7 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
       <button role="tab" data-tab="tourney"><img class="ico" data-asset="a/HostTournament" alt="">Tournament</button>
       <button role="tab" data-tab="staff"><img class="ico" data-asset="a/Hiring" alt="">Staff</button>
       <button role="tab" data-tab="records"><img class="ico" data-asset="u/ranking" alt="">Records</button>
+      <button role="tab" data-tab="compare"><img class="ico" data-asset="a/PhotoGallery" alt="">Compare</button>
     </nav>
 
     <!-- home -->
@@ -1006,6 +1014,19 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <div class="tbl"><table><thead id="hist-head"></thead><tbody id="hist"></tbody></table></div>
       </section>
     </div>
+    <!-- compare: the open save against a second one (compare.js) -->
+    <div class="page" data-page="compare">
+      <section class="panel">
+        <div class="panel-head"><div><h2><img class="ico lg" data-asset="a/PhotoGallery" alt="">Compare two saves</h2>
+          <p class="sub">Put this save next to another one: an older save of the same shop to see your progress, or a friend's shop to see how you stack up.</p></div>
+          <div class="cmp-btns"><button class="btn" id="cmp-btn">Pick a save to compare</button><button class="btn small" id="cmp-swap" hidden title="Make the compared save the open one, so the other tabs show it">Swap open save</button><button class="btn small" id="cmp-clear" hidden>Clear</button></div></div>
+        <input type="file" id="in-cmp" accept=".json,application/json" multiple hidden>
+        <p class="status" id="st-cmp" aria-live="polite"></p>
+        <div class="cmp-heads" id="cmp-heads"></div>
+        <p class="sub" id="cmp-empty">Pick one save to compare with this one, or pick two at once (hold Ctrl and click both) to compare those instead. You can also drop saves anywhere on this tab. The game keeps older copies of each slot as savedGames_ReleaseBackupFile0-3 in the same folder, which makes a quick before and after. The second save stays in this tab only and is never uploaded - pick it again next visit.</p>
+      </section>
+      <div id="cmp-body" hidden></div>
+    </div>
   </div>
 
   <!-- Printable report: filled by report.js, never shown on screen, the only thing printed once a save is open -->
@@ -1073,6 +1094,19 @@ const SET_DEF = Object.fromEntries(SETS.map(s => [s.id, s]));
 const setFor = (type = 0, destiny) => type === 2 ? (destiny ? 'ghostblack' : 'ghost') : (SETS.find(s => s.type === type) || {}).id || null;
 const ghostIndex = mt => GAME.ghosts.indexOf(mt);
 const setName = id => SET_DEF[id].name;
+// Where a card comes from, checked in the game code (CardOpeningSequence.GetPackContent / OpenScreen, and
+// GetPackContentCardDataList for auto openers): Tetramon and Destiny packs hold only cards of the pack's rarity
+// (all 7 cards), any Ascension card can come from an Ascension pack, and Ghost cards are a bonus roll on top of a
+// Tetramon pack (20 in 20,000) or a Destiny or Ascension pack (20 in 10,000), once the shop is past level 2, then 50/50 White or Black.
+function cardSource(set, rarity){
+  const P = (pack, box) => ({icon: 'p/' + pack, text: `${GAME.items[pack]} or ${GAME.items[box].replace(/^.* (Box)$/, '$1')}`, title: `Opened from a ${GAME.items[pack]} - also sold as a ${GAME.items[box]}`});
+  if (set === 'tetramon' && rarity >= 0 && rarity <= 3) return P(rarity * 2, rarity * 2 + 1);
+  if (set === 'destiny' && rarity >= 0 && rarity <= 3) return P(8 + rarity * 2, 9 + rarity * 2);
+  if (set === 'ascension') return P(129, 130);
+  if (set === 'ghost' || set === 'ghostblack')
+    return {icon: 'p/16', text: 'Bonus in any pack', title: 'Ghost cards are a bonus roll when a Tetramon, Destiny or Ascension pack is opened (by hand or in an auto opener): 1 in 1,000 for a Tetramon pack, 1 in 500 for a Destiny or Ascension pack, then 50/50 White or Black. Needs shop level 3 or higher.'};
+  return null;
+}
 
 function cardMeta(setId, i){
   const def = SET_DEF[setId];
@@ -1537,31 +1571,68 @@ async function readSaveText(file){
   }
   return new TextDecoder().decode(bytes);
 }
-async function openSave(file){
-  if (!file || loading) return;
+// Read a picked file into a model. Returns {M} or {err: message for the user}. Used for the main save and the Compare save.
+const NOT_SAVE = 'This doesn’t look like a TCG Card Shop Simulator save. Pick a savedGames_Release*.json file from the save folder.';
+const DAMAGED = 'This file looks incomplete or damaged. The game may have been saving when it was copied - try again, or open one of the savedGames_ReleaseBackupFile saves from the same folder.';
+async function readModel(file){
   // .json from Steam, or no extension at all (PC Game Pass keeps saves as files with long random names). Anything else is turned away.
   const noExt = !/\.[^.\\/]{1,5}$/.test(file.name);
-  if (!/\.json$/i.test(file.name) && !noExt) { showImport(); setStatus('st-go', `"${file.name}" isn't a save file. Pick a savedGames_Release*.json file from the save folder.`, 'err'); return; }
+  if (!/\.json$/i.test(file.name) && !noExt) return {err: `"${file.name}" isn't a save file. Pick a savedGames_Release*.json file from the save folder.`};
+  let d;
+  try { d = parseJson(await readSaveText(file)); }
+  catch (e) { console.error(e); return {err: `Could not read ${file.name}. ${DAMAGED}`}; }
+  if (!d || typeof d !== 'object' || Array.isArray(d) || !('m_CurrentDay' in d) || !('m_CardCollectedList' in d))
+    return {err: `Could not read ${file.name}. ${noExt ? 'That file is the game\'s settings, not a save. On PC Game Pass, pick one of the bigger files instead.' : NOT_SAVE}`};
+  try { return {M: buildModel(d, {name: file.name, date: file.lastModified})}; }
+  // Anything else is a bug on our side: say so, and keep the technical detail for the feedback email.
+  catch (e) { console.error(e); return {err: `Something went wrong reading ${file.name}. Please email the feedback address below with the file name (error: ${e.message}).`}; }
+}
+async function openSave(file){
+  if (!file || loading) return;
   loading = true; showImport();
   setStatus('st-go', `Reading ${file.name}…`);
-  // Plain-language messages for the ways a file can fail (shown under the drop box).
-  const NOT_SAVE = 'This doesn’t look like a TCG Card Shop Simulator save. Pick a savedGames_Release*.json file from the save folder.';
-  const DAMAGED = 'This file looks incomplete or damaged. The game may have been saving when it was copied - try again, or open one of the savedGames_ReleaseBackupFile saves from the same folder.';
   try {
-    let d;
-    try { d = parseJson(await readSaveText(file)); }
-    catch (e) { console.error(e); setStatus('st-go', `Could not read ${file.name}. ${DAMAGED}`, 'err'); return; }
-    if (!d || typeof d !== 'object' || Array.isArray(d) || !('m_CurrentDay' in d) || !('m_CardCollectedList' in d)) { setStatus('st-go', `Could not read ${file.name}. ${noExt ? 'That file is the game\'s settings, not a save. On PC Game Pass, pick one of the bigger files instead.' : NOT_SAVE}`, 'err'); return; }
-    const M = buildModel(d, {name: file.name, date: file.lastModified});
+    const {M, err} = await readModel(file);
+    if (err) { setStatus('st-go', err, 'err'); return; }
     const ok = store.set(MODEL_KEY, JSON.stringify(M));
     if (!ok) console.warn('Save too large to remember in localStorage; it will need to be opened again next visit.');
     setStatus('st-go', '');
+    CMP = null; setStatus('st-cmp', '');   // a different main save: the old comparison no longer applies
     showDashboard(M);
-  } catch (e) {
-    // Anything else is a bug on our side: say so, and keep the technical detail for the feedback email.
-    console.error(e); setStatus('st-go', `Something went wrong reading ${file.name}. Please email the feedback address below with the file name (error: ${e.message}).`, 'err');
   }
   finally { loading = false; $('in-file').value = ''; }
+}
+// Two saves at once (dropped together, or picked together): open both and go to Compare.
+// Same shop: the later day is the open save. Different shops: the most recently saved file is.
+async function openTwo(f1, f2){
+  if (loading) return;
+  loading = true; showImport();
+  setStatus('st-go', `Reading ${f1.name} and ${f2.name}…`);
+  try {
+    const [r1, r2] = [await readModel(f1), await readModel(f2)];
+    const bad = r1.err || r2.err;
+    if (bad) { setStatus('st-go', bad, 'err'); return; }
+    let [M, O] = [r1.M, r2.M];
+    const key = X => X.player === O.player && M.player === O.player
+      ? [X.day, (X.lifetime || {}).cardPackOpened || 0, X.fileDate || 0] : [X.fileDate || 0, 0, 0];
+    const k1 = key(M), k2 = key(O);
+    if (k2[0] > k1[0] || (k2[0] === k1[0] && (k2[1] > k1[1] || (k2[1] === k1[1] && k2[2] > k1[2])))) [M, O] = [O, M];
+    if (!store.set(MODEL_KEY, JSON.stringify(M))) console.warn('Save too large to remember in localStorage; it will need to be opened again next visit.');
+    setStatus('st-go', '');
+    CMP = O;
+    showDashboard(M, 'compare');
+  }
+  finally { loading = false; $('in-file').value = ''; }
+}
+// Files that look like saves (.json, or no extension for PC Game Pass). Two of them = compare; one = open; more = say so.
+function openFiles(files, onOne){
+  const saves = files.filter(x => /\.json$/i.test(x.name) || !/\.[^.\\/]{1,5}$/.test(x.name));
+  if (saves.length === 2) return openTwo(saves[0], saves[1]);
+  if (saves.length > 2) {
+    if (CUR && !$('dash').hidden && store.get('csl-tab2') === 'compare') { setStatus('st-cmp', `That's ${saves.length} files. Use one save to compare with this one, or two to compare them with each other.`, 'err'); return; }
+    showImport(); setStatus('st-go', `That's ${saves.length} files. Use one save to open it, or two to compare them.`, 'err'); return;
+  }
+  onOne(saves[0] || files[0]);
 }
 function showImport(){
   $('import').hidden = false; $('dash').hidden = true; $('btn-load').hidden = true; $('btn-back').hidden = !CUR;
@@ -1572,7 +1643,14 @@ function showImport(){
 }
 function wireImport(){
   $('btn-pick').onclick = () => $('in-file').click();
-  $('in-file').onchange = e => openSave(e.target.files[0]);
+  $('in-file').onchange = e => openFiles([...e.target.files], openSave);
+  // Compare two saves from the start page: two files open both; one file opens it and asks for the second on Compare
+  $('btn-pick2').onclick = () => $('in-two').click();
+  $('in-two').onchange = async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    await openFiles(files, async f => { const before = CUR; await openSave(f);
+      if (CUR && CUR !== before) { showTab('compare'); setStatus('st-cmp', 'Now pick the save to compare with this one.'); } });
+  };
   // Drop works anywhere on the page (and stops the browser opening the file in place of the page).
   const drop = $('drop'); let depth = 0;
   const hasFiles = e => [...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files');
@@ -1583,9 +1661,9 @@ function wireImport(){
     if (!hasFiles(e)) return;
     e.preventDefault(); depth = 0; drop.classList.remove('over');
     const files = [...e.dataTransfer.files];
-    const f = files.find(x => /\.json$/i.test(x.name)) || files[0];
-    if (!f) { showImport(); setStatus('st-go', 'That looks like a folder. Drop the save file itself, e.g. savedGames_Release0.json.', 'err'); return; }
-    openSave(f);
+    if (!files.length) { showImport(); setStatus('st-go', 'That looks like a folder. Drop the save file itself, e.g. savedGames_Release0.json.', 'err'); return; }
+    // one file on the Compare tab = the save to compare with; anywhere else it opens
+    openFiles(files, f => CUR && !$('dash').hidden && store.get('csl-tab2') === 'compare' ? openCompare(f) : openSave(f));
   });
   $('btn-back').onclick = () => CUR && showDashboard(CUR);
   $('btn-load').onclick = () => { setStatus('st-go', ''); showImport(); };
@@ -1981,6 +2059,306 @@ let printFull = false;
 addEventListener('beforeprint', () => fillReport({full: printFull}));
 addEventListener('afterprint', () => { printFull = false; });
 
+// ================= compare two saves =================
+// The open save (CUR) against a second one picked on the Compare tab. The second save is only kept in memory for
+// this visit (saves are large, and the main one already takes the localStorage space), so it is picked again next time.
+// Same shop name = progress: the earlier day goes on the left, with change and change per day.
+// Different shop names = side by side: the open save on the left, the other on the right, and the difference.
+let CMP = null;
+let cmpLoading = false;
+let CMP_DM = 0;
+let CMP_CF = 'all', CMP_CS = 'gain';
+let CMP_FOLD = false;   // Shop numbers section open or closed (closed to start)   // Card by card: set filter and sort   // Day by day on a phone: which metric shows (0 revenue, 1 net profit, 2 customers)
+
+// Everything compared, worked out the same way the other tabs work it out.
+function cmpSummary(M) {
+  const L = M.lifetime || {}, books = {}, owned = {};
+  let copies = 0, kinds = 0, ever = 0, value = 0;
+  for (const s of M.sets) {
+    let e = 0;
+    s.counts.forEach((n, i) => { copies += n; if (n) kinds++; value += n * (s.price[i] || 0); if (s.ever[i]) e++; });
+    ever += e; books[s.id] = {found: e, size: s.counts.length};
+    owned[s.id] = s;
+  }
+  const rev = r => (r.totalItemEarning || 0) + (r.totalCardEarning || 0) + (r.totalPlayTableEarning || 0);
+  const cost = r => (r.supplyCost || 0) + (r.upgradeCost || 0) + (r.employeeCost || 0) + (r.rentCost || 0) + (r.billCost || 0);
+  const H = M.history || [], avg = f => H.length ? sum(H, f) / H.length : null;
+  // Cards by where they are. Graded cards on a display are counted under Graded, not Display shelves.
+  const n = cards => sum(cards, c => c.n);
+  const where = {
+    binder: copies,
+    openers: n(M.openers.flatMap(o => o.cards)),
+    storage: n(M.holders.filter(h => /^Card storage/.test(h.where)).flatMap(h => h.cards)),
+    donation: n(M.holders.filter(h => /^Bulk donation/.test(h.where)).flatMap(h => h.cards)),
+    decks: n(M.holders.filter(h => /^Deck/.test(h.where)).flatMap(h => h.cards)),
+    displays: n(M.shelfCards.filter(c => !c.grade)),
+    graded: M.graded.length,
+  };
+  where.total = Object.values(where).reduce((t, v) => t + v, 0);
+  // Copies of each card everywhere (key set|index), for the by-rarity and card-by-card tables
+  const all = new Map(), add = (set, i, k) => { const key = set + '|' + i; all.set(key, (all.get(key) || 0) + k); };
+  for (const st of M.sets) st.counts.forEach((c, i) => { if (c) add(st.id, i, c); });
+  for (const c of [...M.openers.flatMap(o => o.cards), ...M.holders.flatMap(h => h.cards)]) add(c.set, c.i, c.n);
+  for (const c of M.shelfCards) add(c.set, c.i, 1);
+  for (const g of M.graded) if (g.loc === 'Inventory') add(g.set, g.i, 1);
+  return {M, L, books, owned, copies, kinds, ever, value, where, all,
+    graded: M.graded.length, gradedValue: sum(M.graded, g => g.value), gem10: M.graded.filter(g => g.grade === 10).length,
+    rev: rev(L), cost: cost(L), net: rev(L) + cost(L),
+    dRev: avg(rev), dNet: avg(r => rev(r) + cost(r)), dCust: avg(r => r.customerVisited), dCheck: avg(r => r.checkoutCount), days: H.length};
+}
+
+// Rows: [label, value(summary), format, better, adds up over time]
+// better: 1 = higher is better, -1 = lower is better, 0 = neither (colors the change); adds up: gets a per-day figure.
+const CMP_WHERE = [
+  ['In the collection binder', 'binder'], ['In auto pack openers', 'openers'], ['On card storage shelves', 'storage'], ['In bulk donation boxes', 'donation'],
+  ['In decks', 'decks'], ['On display shelves', 'displays'], ['Graded', 'graded'], ['All cards', 'total', 'total'],
+].map(([l, k, t]) => [l, s => s.where[k], 'n', 0, 1, t]);
+const CMP_ROWS = [
+  ['Shop', [
+    ['Shop level', s => s.M.level, 'n', 1, 1],
+    ['Cash', s => s.M.coins, '$', 1, 1],
+    ['Rating (last 50 reviews)', s => s.M.rating, 'r', 1, 0],
+    ['Shop Lot A expansions', s => s.M.rooms, 'n', 1, 0],
+    ['Shop Lot B expansions', s => s.M.lotB ? s.M.whRooms : null, 'n', 1, 0, '', 'locked'],
+    ['Workers hired', s => s.M.workers, 'n', 0, 0],
+    ['Licenses', s => s.M.licenses, 'n', 1, 0],
+  ]],
+  ['Lifetime money', [
+    ['Product sales', s => s.L.totalItemEarning, '$', 1, 1],
+    ['Card sales', s => s.L.totalCardEarning, '$', 1, 1],
+    ['Play tables', s => s.L.totalPlayTableEarning, '$', 1, 1],
+    ['Total revenue', s => s.rev, '$', 1, 1, 'total'],
+    ['Supplies', s => -(s.L.supplyCost || 0), '$', 0, 1],
+    ['Upgrades', s => -(s.L.upgradeCost || 0), '$', 0, 1],
+    ['Rent', s => -(s.L.rentCost || 0), '$', 0, 1],
+    ['Bills', s => -(s.L.billCost || 0), '$', 0, 1],
+    ['Wages', s => -(s.L.employeeCost || 0), '$', 0, 1],
+    ['Net result', s => s.net, '$', 1, 1, 'total'],
+  ]],
+  ['Lifetime customers and sales', [
+    ['Customers served', s => s.L.customerVisited, 'n', 1, 1],
+    ['Checkouts', s => s.L.checkoutCount, 'n', 1, 1],
+    ['Products sold', s => s.L.itemAmountSold, 'n', 1, 1],
+    ['Single cards sold', s => s.L.cardAmountSold, 'n', 1, 1],
+    ['Games at play tables', s => s.L.customerPlayed, 'n', 1, 1],
+    ['Unhappy customers', s => s.L.customerDisatisfied, 'n', -1, 1],
+    ['Smelly customers cleaned', s => s.L.smellyCustomerCleaned, 'n', 0, 1],
+    ['Shop XP earned', s => s.L.storeExpGained, 'n', 1, 1],
+  ]],
+  ['Packs and cards', [
+    ['Packs opened', s => s.L.cardPackOpened, 'n', 1, 1],
+    ['Gem Mint pulls', s => s.L.gemMintCardObtained, 'n', 1, 1],
+    ['Cards found (collection book)', s => s.ever, 'n', 1, 1],
+    ['Cards owned (everywhere)', s => s.where.total, 'n', 0, 1],
+    ['Different cards owned', s => s.kinds, 'n', 1, 0],
+    ['Collection market value', s => s.value, '$', 1, 0],
+    ['Graded cards', s => s.graded, 'n', 0, 0],
+    ['Graded market value', s => s.gradedValue, '$', 1, 0],
+  ]],
+  ['An average day (the last 30 finished days the game keeps)', [
+    ['Revenue', s => s.dRev, '$', 1, 0],
+    ['Net profit', s => s.dNet, '$', 1, 0],
+    ['Customers', s => s.dCust, 'n', 1, 0],
+    ['Checkouts', s => s.dCheck, 'n', 1, 0],
+  ]],
+];
+
+async function openCompare(file) {
+  if (!file || cmpLoading || !CUR) return;
+  cmpLoading = true; showTab('compare');
+  setStatus('st-cmp', `Reading ${file.name}…`);
+  try {
+    const {M, err} = await readModel(file);
+    if (err) { setStatus('st-cmp', err, 'err'); return; }
+    CMP = M; setStatus('st-cmp', ''); renderCompare();
+  }
+  finally { cmpLoading = false; $('in-cmp').value = ''; }
+}
+
+function renderCompare() {
+  const has = !!(CUR && CMP);
+  $('cmp-clear').hidden = !has; $('cmp-swap').hidden = !has;
+  $('cmp-btn').textContent = has ? 'Pick a different save' : 'Pick a save to compare';
+  $('cmp-empty').hidden = has; $('cmp-body').hidden = !has;
+  if (!has) { $('cmp-heads').innerHTML = ''; $('cmp-body').innerHTML = ''; return; }
+
+  // Same shop: earlier save on the left. Ties (same day) go by packs opened, then the file's date.
+  const same = CUR.player === CMP.player;
+  let [A, B] = [CUR, CMP];
+  if (same) {
+    const k = M => [M.day, (M.lifetime || {}).cardPackOpened || 0, M.fileDate || 0];
+    const ka = k(A), kb = k(B);
+    if (kb[0] < ka[0] || (kb[0] === ka[0] && (kb[1] < ka[1] || (kb[1] === ka[1] && kb[2] < ka[2])))) [A, B] = [B, A];
+  }
+  const a = cmpSummary(A), b = cmpSummary(B), gap = B.day - A.day, perDay = same && gap > 0;
+  const nameOf = (M, s) => same ? `Day ${n0(M.day)}` : esc(M.player);
+  const when = M => new Date(M.fileDate).toLocaleString('en-US', {dateStyle: 'medium', timeStyle: 'short'});
+  const head = (M, s, tag) => `<div class="cmp-head"><span class="tag">${tag}</span><b>${same ? `Day ${n0(M.day)}` : esc(M.player)}</b>
+    <span class="dim">${same ? esc(M.player) + ' · ' : `Day ${n0(M.day)} · `}Level ${n0(M.level)}</span><span class="dim">${esc(M.file)} · saved ${when(M)}</span></div>`;
+  const isOpen = M => M === CUR ? 'Open save' : 'Compared save';
+  $('cmp-heads').innerHTML = head(A, a, isOpen(A)) + `<div class="cmp-arrow" aria-hidden="true">${same ? '→' : 'vs'}</div>` + head(B, b, isOpen(B))
+    + `<p class="sub cmp-mode">${same
+      ? (gap > 0 ? `Same shop, ${n0(gap)} day${gap === 1 ? '' : 's'} apart. Change is the later save minus the earlier one.` : 'Same shop and the same day. Change is the second save minus the first.')
+      : 'Two different shops. Difference is the right-hand shop minus the left-hand one.'}</p>`;
+
+  // Big figures get a short form for phones too ($38,995,331 / $39M); CSS shows one or the other.
+  const dual = (full, v, f) => Math.abs(v) < (f === '$' ? 1e4 : 1e5) ? full : `<span class="cf">${full}</span><span class="cs">${(v < 0 ? '−' : '') + (f === '$' ? '$' : '') + short(Math.abs(v))}</span>`;
+  const fmt = (v, f, none) => v == null ? `<span class="dim">${none || '—'}</span>` : f === '$' ? dual(money(v), v, f) : f === 'r' ? (v || 0).toFixed(2) : dual(n0(v), v, f);
+  // per = a per-day figure: those keep one decimal under 10 (+0.3 levels a day), whole saves round to whole numbers
+  const fmtD = (d, f, per) => {
+    if (Math.abs(d) < (per ? 0.05 : f === 'r' ? 0.005 : 0.5)) return '<span class="dim">—</span>';
+    const s = d > 0 ? '+' : '−', x = Math.abs(d);
+    if (f === 'r') return s + x.toFixed(2);
+    if (x < 10 && (per || x % 1)) return s + x.toFixed(1);
+    const full = s + (f === '$' ? '$' : '') + nf.format(Math.round(x));
+    return x < (f === '$' ? 1e4 : 1e5) ? full : `<span class="cf">${full}</span><span class="cs">${s + (f === '$' ? '$' : '') + short(x)}</span>`;
+  };
+  const cls = (d, better) => !better || !d ? '' : d * better > 0 ? 'pos' : 'neg';
+  const dHead = same ? 'Change' : 'Difference';
+  const dHeadHTML = same ? 'Change' : '<span class="hl">Difference</span><span class="hs">Diff.</span>';   // "Diff." on phones
+  const table = (title, rows) => `<section class="panel"><div class="panel-head"><div><h2>${title}</h2></div></div>
+    <div class="tbl"><table class="cmp-tbl"><thead><tr><th></th><th class="n">${nameOf(A, a)}</th><th class="n">${nameOf(B, b)}</th><th class="n">${dHeadHTML}</th>${perDay ? '<th class="n pd">Per day</th>' : ''}</tr></thead><tbody>
+    ${rows.map(([label, get, f, better, adds, total, none]) => {
+      const va = get(a), vb = get(b), both = va != null && vb != null, d = both ? vb - va : 0;
+      const dTxt = both ? fmtD(d, f) : '<span class="dim">—</span>';
+      return `<tr${total ? ' class="total"' : ''}><td>${label}</td><td class="n">${fmt(va, f, none)}</td><td class="n">${fmt(vb, f, none)}</td><td class="n ${both ? cls(d, better) : ''}">${dTxt}</td>`
+        + (perDay ? `<td class="n pd">${both && adds ? fmtD(d / gap, f, true) : ''}</td>` : '') + '</tr>';
+    }).join('')}</tbody></table></div></section>`;
+
+  // Collection book by set, for every set either save has
+  const setIds = SETS.map(x => x.id).filter(id => a.books[id] || b.books[id]);
+  const bookRows = setIds.map(id => [`${setName(id)} <span class="dim">of ${n0(Math.max((a.books[id] || {}).size || 0, (b.books[id] || {}).size || 0))}</span>`, s => s.books[id] ? s.books[id].found : null, 'n', 1, 0]);
+  const T = CMP_ROWS.map(([t, rows]) => table(t, rows));
+  // Cards one save has found and the other hasn't (the collection book never forgets a card, even after it's sold)
+  const missing = (X, Y) => {
+    const out = [];
+    for (const s of X.M.sets) { const o = Y.owned[s.id];
+      s.ever.forEach((e, i) => { if (e && !(o && o.ever[i])) out.push({set: s.id, i, price: s.price[i] || 0}); }); }
+    return out.sort((p, q) => q.price - p.price);
+  };
+  const newB = missing(b, a), newA = same ? [] : missing(a, b);
+  const cardRows = list => list.map(c => `<tr><td><div class="namecell">${thumb(c.set, c.i)}<span>${esc(cardLabel(c.set, c.i))}<br><span class="tag">${esc(setName(c.set))}</span></span></div></td><td class="n">${money(c.price)}</td></tr>`);
+  const cardPanel = (id, title, sub, list) => `<section class="panel"><div class="panel-head"><div><h2>${title}</h2><p class="sub">${sub}</p></div></div>
+    <div class="tbl"><table class="cmp-cards"><thead><tr><th>Card</th><th class="n">Market price</th></tr></thead><tbody id="${id}"></tbody></table></div></section>`;
+  const priceNote = same ? 'at the later save’s prices' : 'at that shop’s prices';
+  const cardsHTML = same
+    ? cardPanel('cmp-new', `Found since day ${n0(A.day)}`, `${n0(newB.length)} card${newB.length === 1 ? '' : 's'} added to the collection book, most valuable first, ${priceNote}`, newB)
+    : `<div class="grid2">${cardPanel('cmp-onlyB', `Only ${esc(B.player)} has found`, `${n0(newB.length)} cards in their collection book and not in ${esc(A.player)}’s, ${priceNote}`, newB)}`
+      + `${cardPanel('cmp-onlyA', `Only ${esc(A.player)} has found`, `${n0(newA.length)} cards in their collection book and not in ${esc(B.player)}’s, ${priceNote}`, newA)}</div>`;
+
+  // Day by day: each save's finished days lined up by how many days ago (row 1 = each save's last finished day).
+  // Today is left out because a save made mid-day only has part of today.
+  const HA = A.history || [], HB = B.history || [], nDays = Math.max(HA.length, HB.length);
+  const rev = r => (r.totalItemEarning || 0) + (r.totalCardEarning || 0) + (r.totalPlayTableEarning || 0);
+  const netOf = r => rev(r) + (r.supplyCost || 0) + (r.upgradeCost || 0) + (r.employeeCost || 0) + (r.rentCost || 0) + (r.billCost || 0);
+  const DCOLS = [['Revenue', rev, '$'], ['Net profit', netOf, '$'], ['Customers', r => r.customerVisited || 0, 'n']];
+  const cell = (v, other, f, m) => v == null ? `<td class="n m${m}"><span class="dim">—</span></td>`
+    : `<td class="n m${m}${other != null && v > other ? ' win' : ''}">${fmt(v, f)}</td>`;
+  const dcell = (va, vb, f, m, k) => `<td class="n m${m}${k === 0 ? ' gap' : ''} ${va != null && vb != null ? cls(vb - va, 1) : ''}">${va != null && vb != null ? fmtD(vb - va, f) : '<span class="dim">—</span>'}</td>`;
+  const diffCells = (ga, gb) => DCOLS.map(([, g, f], m) => dcell(ga(g), gb(g), f, m, m)).join('');
+  const dayRow = (ra, rb, first) => first + `<td class="n dn">${ra ? n0(ra.day) : ''}</td>`
+    + DCOLS.map(([, g, f], m) => cell(ra ? g(ra) : null, rb ? g(rb) : null, f, m)).join('')
+    + `<td class="n dn gap">${rb ? n0(rb.day) : ''}</td>` + DCOLS.map(([, g, f], m) => cell(rb ? g(rb) : null, ra ? g(ra) : null, f, m)).join('')
+    + diffCells(g => ra ? g(ra) : null, g => rb ? g(rb) : null) + '</tr>';
+  const dayRows = Array.from({length: nDays}, (_, k) => dayRow(HA[HA.length - 1 - k], HB[HB.length - 1 - k], `<tr><td class="n">${k + 1}</td>`));
+  const avgOf = (H, g) => H.length ? sum(H, g) / H.length : null;
+  const avgRow = `<tr class="total"><td>Average</td><td class="n dn"></td>` + DCOLS.map(([, g, f], m) => cell(avgOf(HA, g), avgOf(HB, g), f, m)).join('')
+    + `<td class="n dn gap"></td>` + DCOLS.map(([, g, f], m) => cell(avgOf(HB, g), avgOf(HA, g), f, m)).join('')
+    + diffCells(g => avgOf(HA, g), g => avgOf(HB, g)) + '</tr>';
+  const sname = M => same ? `Day ${n0(M.day)}` : esc(M.player);
+  const grp = (M, extra) => `<th colspan="${DCOLS.length + 1}" class="grp${extra}">${same ? `Day ${n0(M.day)} save` : esc(M.player)}</th>`;
+  const daysHTML = `<section class="panel"><div class="panel-head"><div><h2>Day by day</h2>
+    <p class="sub">The finished days each save keeps (up to 30), lined up by how many days ago. Today is left out because a save can be made partway through a day. The higher of each pair is in bold, and ${same ? 'Change is the later save minus the earlier one' : 'Difference is the right-hand shop minus the left-hand one'}.</p></div></div>
+    <div class="seg cmp-dm" id="cmp-dm">${DCOLS.map(([l], m) => `<button data-m="${m}" aria-pressed="${m === CMP_DM}">${l}</button>`).join('')}</div>
+    <div class="tbl"><table class="cmp-tbl cmp-days" data-m="${CMP_DM}"><thead><tr><th></th>${grp(A, '')}${grp(B, ' gap')}<th colspan="${DCOLS.length}" class="grp gap">${dHead}</th></tr>
+    <tr><th class="n">Days ago</th><th class="n dn">Day</th>${DCOLS.map(([l], m) => `<th class="n m${m}"><span class="hl">${l}</span><span class="hs">${sname(A)}</span></th>`).join('')}<th class="n dn gap">Day</th>${DCOLS.map(([l], m) => `<th class="n m${m}"><span class="hl">${l}</span><span class="hs">${sname(B)}</span></th>`).join('')}${DCOLS.map(([l], m) => `<th class="n m${m}${m === 0 ? ' gap' : ''}"><span class="hl">${l}</span><span class="hs">${same ? 'Change' : 'Diff.'}</span></th>`).join('')}</tr></thead>
+    <tbody id="cmp-days"></tbody><tbody>${nDays ? avgRow : ''}</tbody></table></div></section>`;
+
+  // ---- highlight tiles: the grind at a glance
+  // Tiles are narrow: a million and up is shortened (2.04M, $106.71M); under that, whole numbers
+  const tv = (v, f) => { const x = Math.abs(v), sg = v < 0 ? '−' : ''; return sg + (f === '$' ? '$' : '') + (x >= 1e6 ? short(x) : x < 10 && x % 1 ? x.toFixed(1) : n0(x)); };
+  const tile = (icon, label, get, f) => { const va = get(a), vb = get(b), d = vb - va;
+    const val = Math.abs(d) < 0.5 ? '—' : (d > 0 ? '+' : '') + tv(d, f);
+    const both = same ? `${tv(va, f)} → ${tv(vb, f)}` : `${esc(A.player)} <b>${tv(va, f)}</b><br>${esc(B.player)} <b>${tv(vb, f)}</b>`;
+    return kpiHTML(icon, label, val, both + (perDay && Math.abs(d) >= 0.5 ? `<br>${d > 0 ? '+' : ''}${tv(d / gap, f)} a day` : '')); };
+  const tilesHTML = `<section class="kpis cmp-kpis">`
+    + tile('u/packs', 'Packs opened', s => s.L.cardPackOpened || 0, 'n')
+    + tile('u/cards', 'Cards owned', s => s.where.total, 'n')
+    + tile('a/PhotoGallery', same ? 'New cards found' : 'Cards found', s => s.ever, 'n')
+    + tile('u/star', 'Gem Mint pulls', s => s.L.gemMintCardObtained || 0, 'n')
+    + tile('u/cash', 'Collection value', s => s.value, '$') + '</section>';
+
+  // ---- cards by set and rarity (every card, wherever it is)
+  const groupOf = (set, i) => { const m = cardMeta(set, i);
+    return SET_DEF[set].kind === 'ghost' ? (m.foil ? 'Foil' : 'Not foil') : (RARITY[m.rarity] || 'Other'); };
+  const tally = X => { const t = {};
+    for (const [key, c] of X.all) { const [set, i] = key.split('|'), g = groupOf(set, +i);
+      const T_ = t[set] || (t[set] = {total: 0, g: {}}); T_.total += c; T_.g[g] = (T_.g[g] || 0) + c; }
+    return t; };
+  const ta = tally(a), tb = tally(b);
+  const rarityRows = SETS.map(x => x.id).filter(id => ta[id] || tb[id]).flatMap(id => {
+    const groups = SET_DEF[id].kind === 'ghost' ? ['Not foil', 'Foil'] : [...RARITY, 'Other'];
+    const get = (g) => sm => { const t = sm === a ? ta : tb; return t[id] ? (g ? t[id].g[g] || 0 : t[id].total) : 0; };
+    return [[`<b>${esc(setName(id))}</b>`, get(null), 'n', 0, 1],
+      ...groups.filter(g => (ta[id] && ta[id].g[g]) || (tb[id] && tb[id].g[g])).map(g => [`<span class="ind">${g}</span>`, get(g), 'n', 0, 1])];
+  });
+
+  // ---- card by card: copies of every card in both saves
+  const keys = new Set([...a.all.keys(), ...b.all.keys()]);
+  const CARDROWS = [...keys].map(k => { const [set, i] = k.split('|'); const na = a.all.get(k) || 0, nb = b.all.get(k) || 0; return {set, i: +i, na, nb, d: nb - na}; });
+  const sortNames = same ? [['gain', 'Gained most'], ['drop', 'Lost most'], ['most', 'Most owned']]
+    : [['gain', `${esc(B.player)} has more`], ['drop', `${esc(A.player)} has more`], ['most', 'Most owned']];
+  const setsWith = SETS.map(x => x.id).filter(id => CARDROWS.some(r => r.set === id));
+  if (CMP_CF !== 'all' && !setsWith.includes(CMP_CF)) CMP_CF = 'all';
+  const cardByCardHTML = `<section class="panel"><div class="panel-head"><div><h2>Card by card</h2>
+    <p class="sub" id="cmp-cc-sub"></p></div>
+    <div class="cmp-cc-ctl"><select id="cmp-cf" aria-label="Set"><option value="all">All sets</option>${setsWith.map(id => `<option value="${id}"${CMP_CF === id ? ' selected' : ''}>${esc(setName(id))}</option>`).join('')}</select>
+    <div class="seg" id="cmp-cs">${sortNames.map(([v, l]) => `<button data-v="${v}" aria-pressed="${CMP_CS === v}">${l}</button>`).join('')}</div></div></div>
+    <div class="tbl"><table class="cmp-tbl cmp-cards"><thead><tr><th>Card</th><th class="n">${nameOf(A, a)}</th><th class="n">${nameOf(B, b)}</th><th class="n">${dHeadHTML}</th></tr></thead><tbody id="cmp-cc"></tbody></table></div></section>`;
+  const drawCards = () => {
+    let rows = CARDROWS.filter(r => CMP_CF === 'all' || r.set === CMP_CF);
+    if (CMP_CS === 'gain') rows = rows.filter(r => r.d > 0).sort((p, q) => q.d - p.d);
+    else if (CMP_CS === 'drop') rows = rows.filter(r => r.d < 0).sort((p, q) => p.d - q.d);
+    else rows = rows.sort((p, q) => Math.max(q.na, q.nb) - Math.max(p.na, p.nb));
+    const where = CMP_CF === 'all' ? 'all sets' : setName(CMP_CF);
+    $('cmp-cc-sub').textContent = `Copies of each card everywhere (binder, openers, storage, decks, displays and graded) · ${n0(rows.length)} cards, ${where}`;
+    showRows('cmp-cc', rows.map(r => `<tr><td><div class="namecell">${thumb(r.set, r.i)}<span>${esc(cardLabel(r.set, r.i))}<br><span class="tag">${esc(setName(r.set))}</span></span></div></td>`
+      + `<td class="n">${fmt(r.na, 'n')}</td><td class="n">${fmt(r.nb, 'n')}</td><td class="n ${cls(r.d, 1)}">${fmtD(r.d, 'n')}</td></tr>`), 25, 4,
+      CMP_CS === 'most' ? 'No cards.' : same ? 'No cards changed this way.' : 'None.');
+  };
+
+  // Cards first: the card differential is what this tab is for. Shop, money, customers and day by day are folded below.
+  $('cmp-body').innerHTML = tilesHTML + cardByCardHTML
+    + `<div class="grid2">${table('Cards owned by set and rarity', rarityRows)}${table('Where the cards are', CMP_WHERE)}</div>`
+    + `<div class="grid2">${T[3]}${table('Collection book by set', bookRows)}</div>` + cardsHTML
+    + `<details class="cmp-fold" id="cmp-fold"${CMP_FOLD ? ' open' : ''}><summary><span><b>Shop numbers</b><span class="sub">Shop, lifetime money and customers, an average day, and day by day</span></span></summary>
+      <div class="cmp-fold-in"><div class="grid2">${T[0]}${T[1]}</div><div class="grid2">${T[2]}${T[4]}</div>${daysHTML}</div></details>`;
+  $('cmp-fold').ontoggle = e => { CMP_FOLD = e.target.open; };
+  REDRAW['cmp-cc'] = drawCards; drawCards();
+  $('cmp-cf').onchange = e => { CMP_CF = e.target.value; EXPANDED.delete('cmp-cc'); drawCards(); };
+  $('cmp-cs').onclick = e => { const bt = e.target.closest('button'); if (!bt) return; CMP_CS = bt.dataset.v; EXPANDED.delete('cmp-cc');
+    $('cmp-cs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === CMP_CS)); drawCards(); };
+  REDRAW['cmp-days'] = () => showRows('cmp-days', dayRows, 10, 12, 'Neither save has a finished day yet.'); REDRAW['cmp-days']();
+  $('cmp-dm').onclick = e => { const b = e.target.closest('button'); if (!b) return; CMP_DM = +b.dataset.m;
+    document.querySelector('.cmp-days').dataset.m = CMP_DM; $('cmp-dm').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.m === CMP_DM)); };
+  const fill = (id, list) => { REDRAW[id] = () => showRows(id, cardRows(list), 10, 2, same ? 'No new cards between these saves.' : 'None - every card here is in the other book too.'); REDRAW[id](); };
+  if (same) fill('cmp-new', newB); else { fill('cmp-onlyB', newB); fill('cmp-onlyA', newA); }
+}
+
+{
+  $('cmp-btn').onclick = () => $('in-cmp').click();
+  // one file = compare it with the open save; two = open both (the newer becomes the open save)
+  $('in-cmp').onchange = e => { const files = [...e.target.files]; e.target.value = ''; openFiles(files, openCompare); };
+  $('cmp-clear').onclick = () => { CMP = null; setStatus('st-cmp', ''); renderCompare(); };
+  // Swap: the compared save becomes the open one (remembered for next visit), the open one becomes the compared one
+  $('cmp-swap').onclick = () => {
+    if (!CUR || !CMP) return;
+    const open = CMP, other = CUR;
+    if (!store.set(MODEL_KEY, JSON.stringify(open))) console.warn('Save too large to remember in localStorage.');
+    CMP = other; showDashboard(open, 'compare');
+  };
+}
+
 // next +1 from Lot A expansions (EvaluateMaxCustomerCount: 1.25 per step, steps after 0, 1, 3, 6, 10... expansions, rounded at the end)
 function nextRoomTip(C, rooms) {
   for (let R = rooms + 1; R < 60; R++) {
@@ -2228,15 +2606,16 @@ function render(S){
   }
   $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
 
+  const fromHTML = c => { const f = cardSource(c.set, c.rarity); return f ? `<span class="from" title="${esc(f.title)}">${img(f.icon, 'pk')}${esc(f.text)}</span>` : ''; };
   const missingList = () => CARDS.filter(c => !c.n && SET_DEF[c.set].kind !== 'other' && ($('miss-all').checked || c.set === curSet));
   function drawMissing(){
     const list = missingList(), sold = list.filter(c => c.ever).length;
     $('miss-sub').textContent = list.length ? `${n0(list.length)} missing · ${n0(sold)} you owned before · ${n0(list.length - sold)} never pulled · about ${money(sum(list, c => c.price))} to buy at market value` : 'Nothing missing - every version collected.';
     REDRAW.missing = drawMissing;
-    showCells('missing', list.map(c => `<div class="cell">${cardHTML(c.set, c.i, {w: 100, missing: true})}<b>${esc(c.name)}</b><span class="dim">${esc(variant(c))}<br>${esc(setName(c.set))} · ${unit(c.price)}</span><span class="${c.ever ? '' : 'neg'}">${c.ever ? 'Owned before' : 'Never pulled'}</span></div>`), 30, 'Nothing missing here.');
+    showCells('missing', list.map(c => `<div class="cell">${cardHTML(c.set, c.i, {w: 100, missing: true})}<b>${esc(c.name)}</b><span class="dim">${esc(variant(c))}<br>${esc(setName(c.set))} · ${unit(c.price)}</span><span class="${c.ever ? '' : 'neg'}">${c.ever ? 'Owned before' : 'Never pulled'}</span>${fromHTML(c)}</div>`), 30, 'Nothing missing here.');
   }
   $('miss-all').onchange = drawMissing;
-  $('miss-csv').onclick = () => downloadCsv(`missing_${fileTag()}.csv`, [['Set', '#', 'Card', 'Version', 'Rarity', 'Market price', 'Status'], ...missingList().map(c => [setName(c.set), c.mt, c.name, variant(c), RARITY[c.rarity] || '', c.price, c.ever ? 'Owned before' : 'Never pulled'])]);
+  $('miss-csv').onclick = () => downloadCsv(`missing_${fileTag()}.csv`, [['Set', '#', 'Card', 'Version', 'Rarity', 'Market price', 'Status', 'Comes from'], ...missingList().map(c => [setName(c.set), c.mt, c.name, variant(c), RARITY[c.rarity] || '', c.price, c.ever ? 'Owned before' : 'Never pulled', (cardSource(c.set, c.rarity) || {}).text || ''])]);
 
   let mvDir = 'up';
   function drawTop(){
@@ -2935,6 +3314,7 @@ function showTab(tab){
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
   store.set('csl-tab2', tab);
   if (CUR) drawCharts(tab);
+  if (tab === 'compare') renderCompare();
 }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); };
 function setTheme(t){
