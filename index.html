@@ -372,7 +372,9 @@ dialog::backdrop{background:rgba(10,6,22,.7);backdrop-filter:blur(3px)}
 .set-cols{margin-top:4px}
 .set-cols summary{cursor:pointer;font:600 .82rem var(--sans);color:var(--accent-ink);padding:4px 0}
 .set-cols .col-list{margin:6px -6px 8px}
-.set-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px 14px;border-top:1px solid var(--border)}
+.set-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 18px 14px;border-top:1px solid var(--border)}
+.set-btns{display:flex;gap:6px;flex-wrap:wrap}
+#set-msg.ok{color:var(--pos)}#set-msg.bad{color:var(--neg)}
 @media (hover:none){.set-hover{display:none}}
 @media (max-width:560px){#set-menu{position:static}.set-cards{grid-template-columns:1fr}.set-prev{display:none}.set-row>span:first-child{flex:1 1 0;min-width:0}.set-row:has(.seg){flex-wrap:wrap}.set-row:has(.seg)>span:first-child{flex-basis:100%}.set-ctl input[type=range]{width:90px}}
 @media (max-width:560px){#set-menu{position:static}}
@@ -644,7 +646,11 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
               <div class="set-row"><span>Animations<small>Auto turns them off when your computer asks for less motion</small></span><div class="seg" id="set-anim"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
             </div><div class="set-prev"><div id="set-prev"></div><span>Preview</span></div></div>
           </div>
-          <div class="set-foot"><span class="dim">Applies to every card on the site</span><button class="btn small" id="set-reset" type="button">Reset all</button></div>
+          <div class="set-foot"><span class="dim" id="set-msg">Applies to every card on the site</span><span class="set-btns">
+            <button class="btn small" id="set-save" type="button" title="Save your settings to a small file you can keep or move to another computer">Download settings</button>
+            <button class="btn small" id="set-load" type="button" title="Load a settings file you downloaded before">Load settings</button>
+            <input type="file" id="set-file" accept=".json,application/json" hidden>
+            <button class="btn small" id="set-reset" type="button">Reset all</button></span></div>
         </div>
       </div>
       <!-- What's new: a panel that drops down under its button, like Export (no dimmed backdrop, the page doesn't move).
@@ -654,6 +660,9 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <button class="btn" id="btn-news" type="button" aria-expanded="false" aria-controls="news">What's new<span class="newdot" id="news-dot" hidden></span><span aria-hidden="true" class="caret">▾</span></button>
         <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
           <div class="news">
+          <section data-id="2026-12-27b"><h3>December 27, 2026 (later)</h3><ul>
+            <li><b>Settings backup</b> - Settings now has "Download settings" and "Load settings". Keep your theme, colors, card options and the sorts and views you picked in a small file, and load it on another computer or after clearing your browser data.</li>
+          </ul></section>
           <section data-id="2026-12-27"><h3>December 27, 2026</h3><ul>
             <li><b>Cards</b> - foil cards now shine the way they do in the game, rebuilt from the game's own foil files: a rainbow glow and swirl that change with the angle you see the card from (hover a card to tilt it), glitter where the game puts it, and the light that sweeps across every foil. Ghost cards also match the game: full art on the White or Black background, with the name bar and element stats.</li>
             <li><b>Settings</b> - Card animation, Light Mode and Colors are now together in one Settings menu, plus new card options: foil style (Game foil, Simple or Off), tilt on hover, moving shine and how strong it is, glitter, binder sway and animations. Saved in your browser, and your old choices carry over.</li>
@@ -3701,12 +3710,40 @@ setTheme(store.get('csl-theme') || 'dark');
     ['foil', 'tilt', 'shine', 'shineamt', 'glit', 'sway', 'anim'].forEach(k => { try { localStorage.removeItem('csl-' + k); } catch (err) {} });
     setTheme('dark'); $('col-reset').click(); apply(); };
   reduce.addEventListener && reduce.addEventListener('change', apply);
+  // Settings backup: every csl-* preference in this browser (Settings, plus sorts and views picked around the site) in a
+  // small JSON file. Leaves out the remembered save itself (csl-model-v1). Loading writes the values back and reloads the page.
+  const KEEP = k => k.startsWith('csl-') && k !== MODEL_KEY;
+  const msg = (t, cls = '') => { const m = $('set-msg'); m.textContent = t; m.className = 'dim ' + cls; };
+  $('set-save').onclick = () => {
+    const prefs = {};
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (KEEP(k)) prefs[k] = localStorage.getItem(k); } } catch (err) {}
+    const blob = new Blob([JSON.stringify({app: 'TCG Stats', kind: 'settings', version: 1, saved: new Date().toISOString(), prefs}, null, 1)], {type: 'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'TCG Stats settings.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    msg('Settings downloaded', 'ok');
+  };
+  $('set-load').onclick = () => $('set-file').click();
+  $('set-file').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    let d = null; try { if (f.size < 200000) d = JSON.parse(await f.text()); } catch (err) {}
+    if (!d || d.kind !== 'settings' || !d.prefs || typeof d.prefs !== 'object') { msg("That isn't a TCG Stats settings file", 'bad'); return; }
+    const ok = Object.entries(d.prefs).filter(([k, v]) => KEEP(k) && typeof v === 'string' && v.length < 20000);
+    if (!ok.length) { msg('No settings found in that file', 'bad'); return; }
+    // the file replaces this browser's preferences, so anything left at its default in the file goes back to default here
+    try { Object.keys(localStorage).filter(KEEP).forEach(k => localStorage.removeItem(k)); } catch (err) {}
+    ok.forEach(([k, v]) => store.set(k, v));
+    try { sessionStorage.setItem('csl-loaded', String(ok.length)); } catch (err) {}
+    location.reload();
+  };
+  { let n = null; try { n = sessionStorage.getItem('csl-loaded'); sessionStorage.removeItem('csl-loaded'); } catch (err) {}
+    if (n) setTimeout(() => { show(true); msg('Settings loaded', 'ok'); }, 0); }
+
   // Preview: a Full Art foil card, drawn when the panel opens
   const preview = () => {
     const mt = GAME.monsters.findIndex((m, k) => m[1] === 3 && ASSET['m/' + (k + 1)]) + 1 || 1;
     $('set-prev').innerHTML = cardHTML('tetramon', (mt - 1) * 12 + 11, {w: 128});
   };
-  const show = on => { pop.hidden = !on; btn.setAttribute('aria-expanded', on); if (on) preview(); else $('set-prev').innerHTML = ''; };
+  const show = on => { pop.hidden = !on; btn.setAttribute('aria-expanded', on); if (on) preview(); else { $('set-prev').innerHTML = ''; msg('Applies to every card on the site'); } };
   btn.addEventListener('click', () => show(pop.hidden));
   document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#set-menu')) show(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { show(false); btn.focus(); } });
