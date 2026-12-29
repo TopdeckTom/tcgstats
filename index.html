@@ -303,6 +303,23 @@ html:not(.nf) .tcard>.fz,.tcard.missing>.fz{display:none}
 .tcard.missing{filter:grayscale(1) brightness(.5) contrast(.9)}
 .tcard .qty{inset:auto 4% 3% auto;height:auto;font:700 9cqw/1 var(--sans);color:#fff;background:rgba(15,10,30,.82);padding:2.5% 5%;border-radius:999px;z-index:3}
 .tcard.fa .qty,.tcard.ghost .qty{inset:3.5% 4% auto auto}   /* keep the stat row visible */
+/* Grading Collector (Graded tab): one row per card number, grades 1-10 as chips (filled = have it) */
+.gc{display:grid;gap:8px}
+.gc-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--panel-2,transparent)}
+.gc-row .thumbs{display:flex;gap:4px}
+.gc-row b{font-weight:700}
+.gc-row small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.gchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.gchips span{min-width:26px;height:24px;display:grid;place-items:center;border-radius:6px;font:700 .78rem var(--sans);border:1.5px dashed var(--muted);color:var(--muted)}
+.gchips span.on{border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink-on,#1b1500)}
+.gc-row .cnt{font:800 1.2rem var(--sans);text-align:right;white-space:nowrap}
+.gc-row .cnt small{text-align:right}
+.gc-done{display:flex;gap:10px;align-items:center;font-weight:600}
+/* Pull rates (Openers & stock) */
+.pr>div{min-width:0}
+.pr h3{margin:0 0 8px;font:700 .9rem var(--sans)}
+.tn-me{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-weight:700}
+@media (max-width:560px){.gc-row{grid-template-columns:1fr auto}.gc-row .thumbs{display:none}}
 .cardwrap{position:relative;display:inline-grid}
 .cardwrap .miss{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg);font:700 .72rem var(--sans);letter-spacing:.06em;background:var(--neg);color:#fff;padding:2px 8px;border-radius:5px;z-index:4;box-shadow:0 2px 4px rgba(0,0,0,.4)}
 /* graded slab */
@@ -665,6 +682,11 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <button class="btn" id="btn-news" type="button" aria-expanded="false" aria-controls="news">What's new<span class="newdot" id="news-dot" hidden></span><span aria-hidden="true" class="caret">▾</span></button>
         <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
           <div class="news">
+          <section data-id="2026-12-28"><h3>December 28, 2026</h3><ul>
+            <li><b>Graded</b> - new Grading Collector helper for the "Obsessed With Grades" achievement: the cards you're closest on, the grades you're still missing, and your ungraded copies you could send in. It follows the game's own check, so the same card number counts across Tetramon, Destiny and Ascension.</li>
+            <li><b>Openers &amp; stock</b> - Pull rates straight from the game code: border and foil odds for every card, ghost card odds by pack, and all 12 god packs. Plus Your pulls vs the odds: what your packs should have given you next to what your save holds.</li>
+            <li><b>Tournament</b> - if you're playing in your own tournament, your wins, points and round show at the top, and your final place once it ends.</li>
+          </ul></section>
           <section data-id="2026-12-27c"><h3>December 27, 2026 (later)</h3><ul>
             <li><b>Card art</b> - monsters now sit on the card the way the game draws them: bigger, filling the art window, with no cut-off edges showing. Full Art cards also get the game's info panel and each monster's four element stats.</li>
             <li><b>Settings backup</b> - Settings now has "Download settings" and "Load settings". Keep your theme, colors, card options and the sorts and views you picked in a small file, and load it on another computer or after clearing your browser data.</li>
@@ -964,11 +986,28 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <div class="panel-head"><div><h2>What the openers produced</h2><p class="sub">Cards held in the openers, by set and border</p></div></div>
         <div class="tbl"><table><thead id="op-mix-head"></thead><tbody id="op-mix"></tbody></table></div>
       </section>
+      <section class="panel" id="pr-panel">
+        <div class="panel-head"><div><h2><img class="ico lg" data-asset="a/Restock" alt="">Pull rates <span class="info" tabindex="0" data-tip="Straight from the game code (CardOpeningSequence: GetPackContent, GetGodPackRollIndex and OpenScreen). The same odds apply when you open by hand and in the auto openers. Ghost cards and god packs only start once your shop reaches level 3.">i</span></h2><p class="sub">What every pack can give you</p></div></div>
+        <div class="grid2 pr">
+          <div><h3>Each card in a normal pack</h3><div class="tbl"><table><thead><tr><th>Border</th><th class="n">Chance</th><th class="n">About</th></tr></thead><tbody id="pr-card"></tbody></table></div><p class="sub" id="pr-card-note" style="margin-top:8px"></p></div>
+          <div><h3>Each pack</h3><div class="tbl"><table><thead><tr><th>What you get</th><th class="n">Chance</th><th class="n">About</th></tr></thead><tbody id="pr-pack"></tbody></table></div><p class="sub" id="pr-pack-note" style="margin-top:8px"></p></div>
+        </div>
+      </section>
+      <section class="panel" id="luck-panel">
+        <div class="panel-head"><div><h2>Your pulls vs the odds <span class="info" tabindex="0" id="luck-tip" data-tip="">i</span></h2><p class="sub" id="luck-sub"></p></div></div>
+        <div class="tbl"><table><thead><tr><th>Cards</th><th class="n">Expected</th><th class="n">You still own</th><th class="n">vs expected</th></tr></thead><tbody id="luck"></tbody></table></div>
+        <p class="sub" id="luck-note" style="margin-top:8px"></p>
+      </section>
     </div>
 
     <!-- graded -->
     <div class="page" data-page="graded">
       <section class="kpis" id="gr-kpis"></section>
+      <section class="panel" id="gc-panel">
+        <div class="panel-head"><div><h2><img class="ico lg" data-asset="u/trophy" alt="">Grading Collector <span class="info" tabindex="0" data-tip="The achievement asks for 10 different grades of the same card. How the game checks it (AchievementManager.OnCheckCollectedGradedCardSet): it looks at your graded inventory and the cards in your hands, and matches cards by their number within the set only, not by which set they're from. So the same number in Tetramon, Destiny or Ascension counts together. Graded cards on display shelves don't count until you take them back.">i</span></h2><p class="sub" id="gc-sub"></p></div></div>
+        <div class="gc" id="gc-list"></div>
+        <p class="sub" id="gc-note" style="margin-top:10px"></p>
+      </section>
       <section class="panel">
         <div class="panel-head"><div><h2>Grade distribution</h2><p class="sub">Inventory plus display shelves</p></div></div>
         <div class="rows" id="gr-dist"></div>
@@ -1047,6 +1086,7 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
     <div class="page" data-page="tourney">
       <section class="panel">
         <div class="panel-head"><div><h2><img class="ico lg" data-asset="a/HostTournament" alt="">Your tournament <span class="info" tabindex="0" data-tip="Prize value is the game's own total for the prize pool. Prize cards are shown at their raw market price.">i</span></h2><p class="sub" id="tn-sub"></p></div></div>
+        <p class="tn-me" id="tn-me" hidden></p>
         <div class="mini" id="tn-mini"></div>
       </section>
       <!-- hidden when no tournament is set up (render.js) -->
@@ -1878,7 +1918,14 @@ function buildModel(d, meta){
     places: (T.m_PrizeDataList || []).map(p => (p.m_PrizeDataList || []).map(x => {
       if (x.m_ItemType >= 0) return {item: x.m_ItemType, count: x.m_Count || 1};
       const k = idxFromCardData(x.m_CardData || {}); return k ? {...k, grade: (x.m_CardData || {}).cardGrade || 0, count: x.m_Count || 1} : null;
-    }).filter(Boolean))};
+    }).filter(Boolean)),
+    // the player's own entry (CPlayerData.m_PlayerTournamentData): only the tournament in progress is kept, a win is +3 points
+    me: (() => { const P = d.m_PlayerTournamentData || {};
+      return {registered: !!d.m_IsPlayerRegisteredForTournament, started: !!P.m_HasRegisteredTournamentStart, result: !!P.m_HasRegisteredTournamentResult,
+        wins: P.m_TournamentWinCount || 0, points: P.m_TournamentWinPoints || 0, place: P.m_TournamentPlacementIndex || 0,
+        played: (P.m_TournamentOpponentIndexList || []).length, round: T.m_TournamentCurrentRound || 0, dayOver: !!T.m_IsTournamentDayOver}; })()};
+  // cards in the player's hands (CPlayerData.m_HoldCardDataList); the Grading Collector achievement counts these too
+  const held = (d.m_HoldCardDataList || []).map(c => { const k = idxFromCardData(c || {}); return k && c.monsterType > 0 ? {...k, grade: c.cardGrade || 0} : null; }).filter(Boolean);
 
   // ---- wallet (formula as decoded by Magrave from CustomerManager)
   const rooms = d.m_UnlockRoomCount || 0, whRooms = d.m_UnlockWarehouseRoomCount || 0, lvl = d.m_ShopLevel || 0;
@@ -1924,7 +1971,7 @@ function buildModel(d, meta){
     licenses: (GAME.restock || []).filter((r, k) => licUnlocked[k]).length,
     today: d.m_GameReportDataCollect || {}, lifetime: d.m_GameReportDataCollectPermanent || {},
     history: past.map((r, k) => ({...r, day: day0 + 1 - past.length + k})),   // last finished day = today - 1
-    sets, products, openers, holders, shelfCards, displays, furniture, graded, tournament, wallet, reviews, ach, staff, placed, capacity, nightBill,
+    sets, products, openers, holders, shelfCards, displays, furniture, graded, held, tournament, wallet, reviews, ach, staff, placed, capacity, nightBill,
     // In-game clock at save time (workers' saved task is their last one; the save has no 'gone home' state)
     clock: (lt => ({h: lt.m_TimeHour ?? 8, m: lt.m_TimeMin || 0, ended: !!lt.m_HasDayEnded, opened: !!d.m_IsShopOnceOpen}))(d.m_LightTimeData || {}),
     bills: (d.m_BillList || []).map(b => ({type: b.billType, days: b.billDayPassed, due: b.amountToPay})),
@@ -3638,6 +3685,113 @@ function render(S){
         <dl class="wset">${set}</dl>
         <div class="wskills"><div class="ws hd"><span>Skill</span><span></span><span>Level</span><span>Speed</span><span>Next</span></div>${skills}</div></div>`;
     }).join('') || '<p class="sub">This save has no worker data.</p>';
+  }
+
+  // ---------- Obsessed With Grades (Graded tab) ----------
+  // The game's check (AchievementManager.OnCheckCollectedGradedCardSet): graded inventory + cards in your hands, grouped by card
+  // number only (cardSaveIndex, not the set), unlocked once one number has 10 different grade values. An ungraded card in your
+  // hands adds the value 0, so it counts as one of the 10.
+  {
+    const achK = GAME.ach.findIndex(a => a[2] === 'ACH_GradingCollector'), done = achK >= 0 && !!S.ach[achK];
+    const inv = S.graded.filter(g => g.loc === 'Inventory'), held = S.held || [], shelf = S.graded.filter(g => g.loc !== 'Inventory');
+    const G = new Map();
+    const grp = i => { if (!G.has(i)) G.set(i, {i, grades: new Set(), copies: 0, cards: new Map(), shelf: new Set()}); return G.get(i); };
+    for (const g of [...inv, ...held]) { const r = grp(g.i); r.grades.add(g.grade); r.copies++; r.cards.set(g.set, (r.cards.get(g.set) || 0) + 1); }
+    for (const g of shelf) if (G.has(g.i)) G.get(g.i).shelf.add(g.grade);
+    const rows = [...G.values()].sort((a, b) => b.grades.size - a.grades.size || b.copies - a.copies || a.i - b.i);
+    const best = rows[0];
+    $('gc-sub').textContent = done ? 'Unlocked in this save' : best ? `Closest: ${best.grades.size} of 10 grades on one card` : 'No graded cards yet';
+    const chip = (r, g) => `<span class="${r.grades.has(g) ? 'on' : ''}" title="${r.grades.has(g) ? 'Have grade ' + g : 'Missing grade ' + g}">${g}</span>`;
+    const ungraded = i => SETS_IN.map(st => { const c = card(st.id, i); return c && c.n ? {c, set: st.id} : null; }).filter(Boolean);
+    const rowHTML = r => {
+      const sets = [...r.cards.keys()], first = sets[0], missing = [...Array(10)].map((_, k) => k + 1).filter(g => !r.grades.has(g));
+      const zero = r.grades.has(0) ? ' (one is an ungraded card in your hands)' : '';
+      const names = sets.map(st => `${esc(cardLabel(st, r.i))} <span class="tag">${esc(setName(st))}</span>`).join(' · ');
+      const un = ungraded(r.i).sort((a, b) => b.c.n - a.c.n).slice(0, 3).map(u => `${esc(cardLabel(u.set, r.i))} (${esc(setName(u.set))}) ×${n0(u.c.n)}`).join(', ');
+      const onShelf = [...r.shelf].filter(g => !r.grades.has(g)).sort((a, b) => a - b);
+      return `<div class="gc-row"><div class="thumbs">${sets.slice(0, 2).map(st => thumb(st, r.i)).join('')}</div>
+        <div><b>${names}</b>
+          <div class="gchips">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(g => chip(r, g)).join('')}</div>
+          <small>${missing.length ? `Missing grade${missing.length > 1 ? 's' : ''} ${missing.join(', ')}` : 'Every grade from 1 to 10'}${zero}${onShelf.length ? ` · grade${onShelf.length > 1 ? 's' : ''} ${onShelf.join(', ')} on a display shelf (take ${onShelf.length > 1 ? 'them' : 'it'} back to count)` : ''}</small>
+          ${un ? `<small>Ungraded copies to send in: ${un}</small>` : ''}</div>
+        <div class="cnt">${Math.min(10, r.grades.size)}<small>of 10</small></div></div>`;
+    };
+    $('gc-list').innerHTML = done ? `<div class="gc-done">${img('u/trophy', 'ico lg')}Obsessed With Grades is unlocked in this save.</div>` + (rows.length ? '' : '')
+      : rows.length ? rows.slice(0, 8).map(rowHTML).join('') : '<p class="sub">Grade some cards and the cards you are closest on show up here.</p>';
+    $('gc-note').textContent = done ? '' : 'Grades from any set count together when the card number matches, for example the same card in Tetramon and Destiny. Holding an ungraded copy of that card in your hands also counts as one of the 10, so grades 1 to 9 plus an ungraded copy in hand unlocks it.';
+  }
+
+  // ---------- Pull rates and your pulls vs the odds (Openers & stock tab) ----------
+  // CardOpeningSequence.GetPackContent: per card 5% foil; borders rolled Full Art 0.25%, EX 1%, Gold 4%, Silver 8%, First Edition 20%
+  // in that order (first hit wins). GetGodPackRollIndex: one roll 0-99,999 per pack from shop level 3; the ranges below make the whole
+  // pack one border (and foil). OpenScreen: ghost card if a 0-19,999 (Tetramon) or 0-9,999 (Destiny, Ascension) roll is under 20, from
+  // shop level 3; it replaces the last card, or all 7 cards in god packs 11 and 12.
+  {
+    const BR = [['Full Art', .25], ['EX', 1], ['Gold', 4], ['Silver', 8], ['First Edition', 20]];
+    let left = 1; const B = {}; for (const [n, c] of BR) { B[n] = left * c / 100; left *= 1 - c / 100; } B.Basic = left;
+    const GOD = [[12, 1, '7 Ghost foil cards', 'ghost', true], [11, 51, '7 Ghost cards', 'ghost', false], [10, 9, '7 Full Art foils', 'Full Art', true],
+      [9, 21, '7 EX foils', 'EX', true], [8, 49, '7 Gold foils', 'Gold', true], [7, 100, '7 Silver foils', 'Silver', true], [6, 121, '7 First Edition foils', 'First Edition', true],
+      [13, 201, '7 Basic foils', 'Basic', true], [5, 71, '7 Full Arts', 'Full Art', false], [4, 201, '7 EX cards', 'EX', false], [3, 251, '7 Gold cards', 'Gold', false], [2, 311, '7 Silver cards', 'Silver', false]];
+    const PG = GOD.reduce((t, g) => t + g[1], 0) / 1e5, one = p => p > 0 ? '1 in ' + n0(1 / p) : '-', pc = p => +(p * 100).toPrecision(3) + '%';
+    const about = p => p >= .5 ? Math.round(p * 10) + ' in 10' : one(p);
+    const row = (a, p, cls = '') => `<tr${cls ? ` class="${cls}"` : ''}><td>${a}</td><td class="n">${pc(p)}</td><td class="n">${about(p)}</td></tr>`;
+    $('pr-card').innerHTML = ['Full Art', 'EX', 'Gold', 'Silver', 'First Edition', 'Basic'].map(n => row(n, B[n])).join('') + row('<b>Foil</b> (any border)', .05) + row('Full Art foil', B['Full Art'] * .05);
+    $('pr-card-note').textContent = 'Tetramon and Destiny packs give 7 cards of the pack\u2019s rarity (Basic, Rare, Epic or Legendary). An Ascension pack can give any Ascension card. God packs replace these odds for the whole pack.';
+    $('pr-pack').innerHTML = row('<b>Ghost card</b> in a Tetramon pack', .001) + row('<b>Ghost card</b> in a Destiny or Ascension pack', .002)
+      + row('<b>Any god pack</b>', PG, 'total') + GOD.map(g => row('God pack: ' + g[2], g[1] / 1e5)).join('');
+    $('pr-pack-note').textContent = 'A ghost card replaces the last card in the pack, is foil 1 time in 20 and is White or Black 50/50. Ghost cards and god packs start at shop level 3, in packs opened by hand and in the auto openers.';
+
+    // expected vs what the save still holds. The save only counts packs in total, so the split between Tetramon, Destiny and
+    // Ascension packs is estimated from how many cards of each set you own.
+    const summ = cmpSummary(S), own = (pred) => { let t = 0; for (const [k, n] of summ.all) { const [set, i] = k.split('|'); const m = cardMeta(set, +i); if (pred(set, m)) t += n; } return t; };
+    const fam = {tetramon: own(st => st === 'tetramon'), destiny: own(st => st === 'destiny'), ascension: own(st => st === 'ascension')};
+    const famTot = fam.tetramon + fam.destiny + fam.ascension, packs = L.cardPackOpened || 0;
+    if (!packs || !famTot) { $('luck-panel').hidden = true; }
+    else {
+      $('luck-panel').hidden = false;
+      const N = {tetramon: packs * fam.tetramon / famTot, destiny: packs * fam.destiny / famTot, ascension: packs * fam.ascension / famTot};
+      const p11 = 51 / 1e5, p12 = 1 / 1e5, pNo = 1 - PG, keep = 1 - p11 - p12;
+      const foilGods = GOD.filter(g => g[4] && g[3] !== 'ghost').reduce((t, g) => t + g[1], 0) / 1e5;
+      let ghost = 0, ghostFoil = 0, nonGhost = 0;
+      for (const [f, n] of Object.entries(N)) { const q = f === 'tetramon' ? .001 : .002;
+        ghost += n * ((p11 + p12) * 7 + keep * q); ghostFoil += n * (p12 * 7 + q * (pNo * .05 + foilGods)); nonGhost += n * keep * (7 - q); }
+      const share = (border, foil) => {   // share of non-ghost cards with this border (null = any) and foil state (null = either)
+        let p = 0;
+        const bP = b => border === null ? 1 : (b === border ? 1 : 0);
+        for (const b of ['Full Art', 'EX', 'Gold', 'Silver', 'First Edition', 'Basic']) p += pNo * B[b] * bP(b) * (foil === null ? 1 : foil ? .05 : .95);
+        for (const g of GOD) if (g[3] !== 'ghost') p += g[1] / 1e5 * bP(g[3]) * (foil === null ? 1 : (foil === g[4] ? 1 : 0));
+        return p / keep;
+      };
+      const isG = st => st === 'ghost' || st === 'ghostblack', fam3 = st => st === 'tetramon' || st === 'destiny' || st === 'ascension';
+      const BORD = ['Basic', 'First Edition', 'Silver', 'Gold', 'EX', 'Full Art'];
+      const lines = [
+        ['All cards from Tetramon, Destiny and Ascension packs', nonGhost, own(st => fam3(st))],
+        ['Foils', nonGhost * share(null, true), own((st, m) => fam3(st) && m.foil)],
+        ['Full Art', nonGhost * share('Full Art', null), own((st, m) => fam3(st) && m.border === 5)],
+        ['Full Art foils', nonGhost * share('Full Art', true), own((st, m) => fam3(st) && m.border === 5 && m.foil)],
+        ['EX foils', nonGhost * share('EX', true), own((st, m) => fam3(st) && m.border === 4 && m.foil)],
+        ['Gold foils', nonGhost * share('Gold', true), own((st, m) => fam3(st) && m.border === 3 && m.foil)],
+        ['Ghost cards', ghost, own(st => isG(st))],
+        ['Ghost foils', ghostFoil, own((st, m) => isG(st) && m.foil)],
+      ];
+      $('luck').innerHTML = lines.map(([l, e, g]) => { const r = e > 0 ? g / e * 100 - 100 : 0;
+        return `<tr><td>${l}</td><td class="n">${n0(e)}</td><td class="n">${n0(g)}</td><td class="n ${Math.abs(r) < 3 ? '' : r > 0 ? 'pos' : 'neg'}">${e >= 1 ? pct(r, 0) : '-'}</td></tr>`; }).join('');
+      $('luck-sub').textContent = `From ${n0(packs)} packs opened`;
+      $('luck-tip').dataset.tip = `Expected uses the game's odds above. The save only counts packs in total, so the split is estimated from the cards you own: about ${Math.round(fam.tetramon / famTot * 100)}% Tetramon, ${Math.round(fam.destiny / famTot * 100)}% Destiny and ${Math.round(fam.ascension / famTot * 100)}% Ascension. "You still own" counts every copy in the save: binder, openers, storage, displays and graded.`;
+      $('luck-note').textContent = `Cards you've sold or donated aren't in the save (${n0(L.cardAmountSold)} single cards sold so far), so rows for cards you sell, like Full Art foils and ghosts, can come in under what you really pulled. Packs opened before shop level 3 had no ghost or god pack chance.`;
+    }
+  }
+
+  // ---------- your own tournament entry (Tournament tab) ----------
+  {
+    const me = (S.tournament || {}).me, T = S.tournament || {};
+    let txt = '';
+    if (me && T.hosting) {
+      if (me.dayOver && (me.started || me.played)) { const n = me.place + 1, sf = ['th', 'st', 'nd', 'rd'], v = n % 100; txt = `You finished ${n}${sf[(v - 20) % 10] || sf[v] || sf[0]} with ${me.wins} win${me.wins === 1 ? '' : 's'} (${me.points} points)`; }
+      else if (me.started) txt = `You're playing: ${me.wins} win${me.wins === 1 ? '' : 's'} from ${me.played} game${me.played === 1 ? '' : 's'}, ${me.points} points${T.rounds && me.played ? ` · round ${Math.min(T.rounds, me.played)} of ${T.rounds}` : ''}`;
+      else if (me.registered) txt = 'You\u2019re signed up to play in this tournament';
+    }
+    const el = $('tn-me'); if (el) { el.hidden = !txt; el.textContent = txt; }
   }
 
   // ---------- records ----------
