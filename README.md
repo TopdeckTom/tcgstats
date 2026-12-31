@@ -11,6 +11,8 @@ A stats viewer for **TCG Card Shop Simulator** (game version 1.0) saves. Drop in
 - **Graded** - your graded collection, grade spread and tournament prize pool
 - **Records** - achievements, lifetime profit and loss, customer history and the daily reports
 - **Compare** - two saves side by side: cards gained card by card and by set and rarity, packs opened, collection value, plus shop, money and day-by-day numbers. Drop or pick two saves at once
+- **Pull rates** - border, foil, ghost and god pack odds from the game code, and your pulls compared with them
+- **Grading Collector** - the cards you're closest on for the 10-grades achievement and the grades you're missing
 - **Settings** - dark or light theme, red/green friendly or your own colors, and how foil cards look and move: Game foil (the game's own foil layers), a simple shimmer, or off
 
 ## Your save never leaves your computer
