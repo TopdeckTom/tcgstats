@@ -14,6 +14,7 @@ A stats viewer for **TCG Card Shop Simulator** (game version 1.0) saves. Drop in
 - **Pull rates** - border, foil, ghost and god pack odds from the game code, and your pulls compared with them
 - **Grading Collector** - the cards you're closest on for the 10-grades achievement and the grades you're missing
 - **Settings** - dark or light theme, red/green friendly or your own colors, and how foil cards look and move: Game foil (the game's own foil layers), a simple shimmer, or off
+- **Tab links** - every tab is a link: Ctrl+click or middle-click one to open it in a new browser tab with your save already loaded
 
 ## Your save never leaves your computer
 

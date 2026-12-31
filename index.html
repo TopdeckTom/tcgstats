@@ -112,10 +112,10 @@ img{display:block}
 
 /* ---------- tabs ---------- */
 .tabs{position:sticky;top:0;z-index:20;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:8px 0;background:var(--ground)}
-.tabs button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:700 .86rem var(--sans);color:var(--ink-2);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 11px 6px 7px;cursor:pointer}
-.tabs button .ico{width:22px;height:22px}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected="true"]{background:linear-gradient(#ffd25a,#f5a400);border-color:#d98c00;color:#3a2400}
+.tabs a{text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:700 .86rem var(--sans);color:var(--ink-2);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 11px 6px 7px;cursor:pointer}
+.tabs a .ico{width:22px;height:22px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-selected="true"]{background:linear-gradient(#ffd25a,#f5a400);border-color:#d98c00;color:#3a2400}
 .page{display:grid;gap:20px}
 
 /* ---------- panels & stats ---------- */
@@ -682,6 +682,9 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
         <button class="btn" id="btn-news" type="button" aria-expanded="false" aria-controls="news">What's new<span class="newdot" id="news-dot" hidden></span><span aria-hidden="true" class="caret">▾</span></button>
         <div class="news-pop" id="news" role="region" aria-label="What's new" hidden>
           <div class="news">
+          <section data-id="2026-12-31"><h3>December 31, 2026</h3><ul>
+            <li><b>Tabs</b> - every tab is now a real link, like the logo. Ctrl+click or middle-click a tab (or right-click it and pick "Open link in new tab") to open that tab in a new browser tab with your save already loaded, so you can look at two tabs side by side. The address bar also shows the tab you're on, so a bookmark or refresh brings you back to it.</li>
+          </ul></section>
           <section data-id="2026-12-28"><h3>December 28, 2026</h3><ul>
             <li><b>Graded</b> - new Grading Collector helper for the "Obsessed With Grades" achievement: the cards you're closest on, the grades you're still missing, and your ungraded copies you could send in. It follows the game's own check, so the same card number counts across Tetramon, Destiny and Ascension.</li>
             <li><b>Openers &amp; stock</b> - Pull rates straight from the game code: border and foil odds for every card, ghost card odds by pack, and all 12 god packs. Plus Your pulls vs the odds: what your packs should have given you next to what your save holds.</li>
@@ -817,18 +820,20 @@ button.dnum:hover,button.dnum:focus-visible{background:var(--accent);outline:non
       <div class="chips" id="chips"></div>
       <span class="file" id="savefile"></span>
     </section>
+    <!-- Tabs are real links (#graded etc.): a plain click switches in place (render.js); Ctrl/Cmd+click, middle-click
+         or right-click "Open link in new tab" opens another tab on that section with the remembered save loaded. -->
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" data-tab="home"><img class="ico" data-asset="u/shop" alt="">Home</button>
-      <button role="tab" data-tab="cards"><img class="ico" data-asset="u/cards" alt="">Collection</button>
-      <button role="tab" data-tab="shop"><img class="ico" data-asset="a/PriceCheck" alt="">Pricing</button>
-      <button role="tab" data-tab="stock"><img class="ico" data-asset="a/Restock" alt="">Openers &amp; stock</button>
-      <button role="tab" data-tab="graded"><img class="ico" data-asset="a/Grading" alt="">Graded</button>
-      <button role="tab" data-tab="store"><img class="ico" data-asset="a/ExpandShop" alt="">Shop</button>
-      <button role="tab" data-tab="displays"><img class="ico" data-asset="a/Furniture" alt="">Displays</button>
-      <button role="tab" data-tab="tourney"><img class="ico" data-asset="a/HostTournament" alt="">Tournament</button>
-      <button role="tab" data-tab="staff"><img class="ico" data-asset="a/Hiring" alt="">Staff</button>
-      <button role="tab" data-tab="records"><img class="ico" data-asset="u/ranking" alt="">Records</button>
-      <button role="tab" data-tab="compare"><img class="ico" data-asset="a/PhotoGallery" alt="">Compare</button>
+      <a role="tab" href="#home" data-tab="home"><img class="ico" data-asset="u/shop" alt="">Home</a>
+      <a role="tab" href="#cards" data-tab="cards"><img class="ico" data-asset="u/cards" alt="">Collection</a>
+      <a role="tab" href="#shop" data-tab="shop"><img class="ico" data-asset="a/PriceCheck" alt="">Pricing</a>
+      <a role="tab" href="#stock" data-tab="stock"><img class="ico" data-asset="a/Restock" alt="">Openers &amp; stock</a>
+      <a role="tab" href="#graded" data-tab="graded"><img class="ico" data-asset="a/Grading" alt="">Graded</a>
+      <a role="tab" href="#store" data-tab="store"><img class="ico" data-asset="a/ExpandShop" alt="">Shop</a>
+      <a role="tab" href="#displays" data-tab="displays"><img class="ico" data-asset="a/Furniture" alt="">Displays</a>
+      <a role="tab" href="#tourney" data-tab="tourney"><img class="ico" data-asset="a/HostTournament" alt="">Tournament</a>
+      <a role="tab" href="#staff" data-tab="staff"><img class="ico" data-asset="a/Hiring" alt="">Staff</a>
+      <a role="tab" href="#records" data-tab="records"><img class="ico" data-asset="u/ranking" alt="">Records</a>
+      <a role="tab" href="#compare" data-tab="compare"><img class="ico" data-asset="a/PhotoGallery" alt="">Compare</a>
     </nav>
 
     <!-- home -->
@@ -3855,12 +3860,25 @@ function goTo(tab, v = {}){ showTab(tab); if (VIEWSET[tab]) VIEWSET[tab](v); scr
 function showTab(tab){
   if (!document.querySelector(`[data-page="${tab}"]`)) tab = 'home';
   document.querySelectorAll('[data-page]').forEach(p => p.hidden = p.dataset.page !== tab);
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
   store.set('csl-tab2', tab);
+  // Keep the address bar on the open tab (no new history entry), so refresh, bookmarks and copied links land here.
+  if (location.hash !== '#' + tab) try { history.replaceState(null, '', '#' + tab); } catch (e) {}
   if (CUR) drawCharts(tab);
   if (tab === 'compare') renderCompare();
 }
-document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); };
+// Tabs are links: a plain click switches in place; Ctrl/Cmd/Shift-click and middle-click are left to the browser,
+// which opens #<tab> in a new tab or window (the remembered save loads there and startup opens that tab).
+document.querySelector('.tabs').onclick = e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+  e.preventDefault(); showTab(b.dataset.tab);
+};
+// Typing or pasting a #tab into the address bar switches to it too.
+addEventListener('hashchange', () => {
+  const t = location.hash.slice(1);
+  if (CUR && !$('dash').hidden && document.querySelector(`[data-page="${t}"]`)) showTab(t);
+});
 function setTheme(t){
   document.documentElement.dataset.theme = t; store.set('csl-theme', t);
   document.querySelectorAll('#set-theme button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === t));
